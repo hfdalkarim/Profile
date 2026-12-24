@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://hfdalkarim.github.io/Profile/sitemap.xml
