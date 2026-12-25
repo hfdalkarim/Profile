@@ -15,16 +15,19 @@ Personal website of Muh Hafid Alkarim, Biomedical Engineering master's student a
 
 ## Editing the site
 
-The site is plain HTML, CSS, and JavaScript with no build step.
+The site uses the Ryker template by Marketify. There is no build step.
 
 | File | Contents |
 |---|---|
-| `index.html` | All page content |
-| `assets/style.css` | Styles |
-| `assets/site.js` | Menu, project filter, and the ECG trace |
-| `img/` | Photos and project images |
+| `index.html` | All page content, including the pop-up lists |
+| `css/site.css` | Changes on top of the template (`css/style.css`, `css/colors.css`) |
+| `js/site.js` | Pop-up lists and the project filter |
+| `video/1.mp4` | The biosignal animation inside the headline |
+| `img/portfolio/`, `img/projects/` | Project photos |
 | `Profile.pdf` | The CV behind the "Download CV" button |
+
+The bars under Services count how many of the 20 projects used each skill. Update them when the project list changes.
 
 Every push to `main` deploys to GitHub Pages through `.github/workflows/static.yml`.
 
-The Instrument Sans typeface is licensed under the SIL Open Font License (`assets/fonts/OFL.txt`).
+Poppins and Mulish are licensed under the SIL Open Font License (`css/font/`). Some icons come from Font Awesome Free (CC BY 4.0).

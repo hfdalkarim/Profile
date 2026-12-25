@@ -1,0 +1,208 @@
+/* Muh Hafid Alkarim: additions on top of the Ryker template.
+   Loaded after style.css and colors.css, so the template files stay as they are. */
+
+@font-face{font-family:"Poppins";font-weight:400;font-display:swap;src:url(font/poppins-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:500;font-display:swap;src:url(font/poppins-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:600;font-display:swap;src:url(font/poppins-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:700;font-display:swap;src:url(font/poppins-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:800;font-display:swap;src:url(font/poppins-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Poppins";font-weight:900;font-display:swap;src:url(font/poppins-latin-900-normal.woff2) format("woff2")}
+@font-face{font-family:"Mulish";font-weight:200 1000;font-display:swap;src:url(font/mulish-latin-wght-normal.woff2) format("woff2")}
+
+/* The theme colour as one variable, so everything below follows the colour picker */
+.ryker_tm_all_wrap{--main:#d1701f;--ink:#1d1d1d;--text:#5f5f5f;--line:#e6e6e6}
+.ryker_tm_all_wrap[data-color="blue"]{--main:#4169e1}
+.ryker_tm_all_wrap[data-color="green"]{--main:#66B95C}
+.ryker_tm_all_wrap[data-color="pink"]{--main:#ff5e94}
+.ryker_tm_all_wrap[data-color="orange"]{--main:#fa5b0f}
+.ryker_tm_all_wrap[data-color="black"]{--main:#333}
+.ryker_tm_all_wrap[data-color="white"]{--main:#8a8a8a}
+.ryker_tm_all_wrap[data-color="purple"]{--main:#9200ee}
+.ryker_tm_all_wrap[data-color="sky"]{--main:#00D4BD}
+.ryker_tm_all_wrap[data-color="cadetBlue"]{--main:#5e9e9f}
+.ryker_tm_all_wrap[data-color="crimson"]{--main:#e65f78}
+.ryker_tm_all_wrap[data-color="olive"]{--main:#666d41}
+.ryker_tm_all_wrap[data-color="red"]{--main:#fe0000}
+
+/* Base */
+body{color:#5f5f5f}
+p{text-align:left;text-wrap:pretty}
+.ryker_tm_all_wrap :is(a,button):focus-visible{outline:3px solid var(--main);outline-offset:3px;border-radius:4px}
+.ryker_tm_section{scroll-margin-top:60px}
+.ryker_tm_title h3{text-wrap:balance}
+.skip{position:absolute;left:-9999px;top:0;z-index:100001;background:#000;color:#fff;padding:10px 20px}
+.skip:focus{left:0}
+.textlink{appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--main);font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+
+/* Hero */
+.ryker_tm_hero .job{mix-blend-mode:multiply}
+.ryker_tm_hero .job h1{background-color:#fff;mix-blend-mode:screen;position:relative;z-index:5;font-size:72px;font-weight:900;line-height:1.3;color:#000}
+.ryker_tm_hero .desc p{line-height:1.8}
+.ryker_tm_hero .avatar .image{background-color:color-mix(in srgb,var(--main) 26%,#fff);background-blend-mode:normal;background-position:center top}
+
+/* About */
+.ryker_tm_about .text p + p{margin-top:16px}
+.ryker_tm_about .signature img{width:130px;height:auto;margin-left:-22px}
+.ryker_tm_topbar .logo img,.ryker_tm_mobile_menu .logo img{width:auto;height:auto}
+.ryker_tm_about .experience .year{color:var(--ink);-webkit-text-fill-color:var(--main);background:none;animation:none}
+
+/* Services */
+.progress_inner .number{font-variant-numeric:tabular-nums}
+.ryker_tm_services .right ul li .list_inner{transition:transform .3s ease,box-shadow .3s ease}
+.ryker_tm_services .right ul li .title{line-height:1.35;font-size:18px;letter-spacing:0}
+@media (min-width:1041px){.ryker_tm_services .right ul li .list_inner{padding:45px 32px}}
+.ryker_tm_services .right ul li .svg.mask{background-color:var(--main);-webkit-mask:center/contain no-repeat;mask:center/contain no-repeat}
+.svg.icon_measure{-webkit-mask-image:url(../img/svg/measurement.png) !important;mask-image:url(../img/svg/measurement.png) !important}
+.svg.icon_network{-webkit-mask-image:url(../img/svg/computer.png) !important;mask-image:url(../img/svg/computer.png) !important}
+@media (hover:hover){.ryker_tm_services .right ul li .list_inner:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(0,0,0,.12)}}
+
+/* Portfolio */
+.ryker_tm_portfolio .portfolio_list .details{right:30px;bottom:26px;left:30px}
+.ryker_tm_portfolio .portfolio_list .details h3{line-height:1.3;margin-bottom:4px}
+.ryker_tm_portfolio .portfolio_list .overlay{background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.35) 65%,rgba(0,0,0,.2))}
+.ryker_tm_portfolio .portfolio_list ul li:focus-within :is(.overlay,.details){opacity:1;visibility:visible}
+@media (hover:none){
+	.mouse-cursor{display:none}
+	.ryker_tm_portfolio .portfolio_list .overlay{opacity:1;visibility:visible;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0) 60%)}
+	.ryker_tm_portfolio .portfolio_list .details{opacity:1;visibility:visible}
+}
+
+/* Projects */
+@media (min-width:1041px){
+	.projects_button{display:grid !important;grid-template-columns:1fr 1fr;align-items:center}
+	.projects_button .button_container{margin-top:0}
+	.projects_button .project_categories{grid-column:1/-1;margin-top:50px}
+}
+.projects_button{text-align:center;padding:80px 0 110px;display:flow-root}
+.projects_button .ryker_tm_title{float:none;margin:0 auto}
+.button_container{display:flex;flex-direction:column;align-items:center;gap:28px;margin-top:30px}
+.counter_number{font-family:"Poppins";font-size:84px;font-weight:800;color:var(--ink);line-height:1}
+.counter_label{font-family:"Poppins";font-size:17px;margin-top:10px}
+.view_all_projects_btn,.list_btn{display:inline-flex;align-items:center;gap:14px;background:var(--main);color:#fff;border:2px solid var(--main);padding:13px 38px;font-family:"Poppins";font-size:16px;letter-spacing:.5px;line-height:1.7;border-radius:50px;cursor:pointer;transition:background-color .3s ease,color .3s ease}
+.view_all_projects_btn{font-weight:600;font-size:18px}
+.view_all_projects_btn svg{width:18px;height:18px;transition:transform .3s ease}
+@media (hover:hover){
+	.view_all_projects_btn:hover,.list_btn:hover{background:transparent;color:#000}
+	.view_all_projects_btn:hover svg{transform:translateX(5px)}
+	.category_item:hover{border-color:var(--main);color:#000}
+}
+.project_categories{display:flex;justify-content:center;flex-wrap:wrap;gap:16px;margin-top:34px}
+.category_item{display:flex;align-items:center;gap:10px;background:#f8f8f8;border:1px solid transparent;padding:9px 20px;border-radius:30px;font-family:"Poppins";font-size:14px;color:#4c4c4c;cursor:pointer;transition:border-color .3s ease,color .3s ease}
+.category_item svg{width:17px;height:17px;color:var(--main)}
+
+/* Education, experience, certificates, skills */
+.has_list .services_inner{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:70px}
+.has_list.ryker_tm_services{padding:120px 0 70px}
+.ryker_tm_section:nth-of-type(n) > .has_list{border-top:1px solid #efefef}
+.has_list .more{grid-column:2;padding-top:12px}
+.education_item,.experience_item,.certificate_item{margin-bottom:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
+:is(.education_item,.experience_item,.certificate_item):last-child{border-bottom:0;margin-bottom:0}
+.education_header,.experience_header,.certificate_header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 24px;margin-bottom:6px;font-size:15px}
+.education_period,.experience_period,.certificate_period{font-weight:700;color:#444}
+.education_title h3,.experience_title h3,.certificate_title h3{margin:0;font-size:19px;color:var(--ink)}
+.education_title span,.experience_title span,.certificate_title span{display:block;font-size:15px;margin-top:2px}
+.education_description,.experience_description,.certificate_description{margin-top:8px;line-height:1.75}
+.education_achievements{margin-top:14px;padding:14px 18px;background:#fff;border:1px solid var(--line);border-radius:10px;line-height:1.7}
+.modal .education_achievements{background:#f9f9f9}
+.experience_skills,.certificate_skills,.project-tags,.skills_list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+:is(.experience_skills,.certificate_skills,.project-tags) span{background:#efefef;padding:2px 13px;border-radius:15px;font-size:13px;line-height:1.8;color:#4c4c4c}
+.skills_category{margin-bottom:34px}
+.skills_category h3{font-size:19px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px}
+.skills_list{gap:10px}
+.skill_item{background:#efefef;padding:5px 17px;border-radius:20px;font-size:15px;color:#444}
+
+/* Contact */
+.ryker_tm_contact .short_info ul{display:flex;flex-wrap:wrap}
+.ryker_tm_contact .short_info ul li img.svg.png{width:26px;height:26px}
+.ryker_tm_contact .short_info ul li .logo{flex:none}
+.ryker_tm_contact .short_info ul li .info{padding-left:18px;min-width:0}
+.ryker_tm_contact .short_info ul li .info :is(a,span){font-size:15px;letter-spacing:0}
+.ryker_tm_contact .short_info ul li .info a{font-family:"Poppins";color:#5f5f5f;text-decoration:none;overflow-wrap:anywhere}
+.ryker_tm_contact .short_info ul li .svg.brand_x{color:#000 !important}
+.ryker_tm_contact .short_info ul li .svg.brand_orcid{color:#a6ce39 !important}
+.ryker_tm_contact .short_info ul li .svg.brand_rg{color:#00b39e !important}
+@media (hover:hover){.ryker_tm_contact .short_info ul li .info a:hover{color:#000;text-decoration:underline;text-underline-offset:4px}}
+@media (max-width:1200px) and (min-width:769px){.ryker_tm_contact .short_info ul li{width:50%}}
+
+/* Modals */
+.modal{display:none;position:fixed;z-index:1000;inset:0;overflow:auto;overscroll-behavior:contain;background:rgba(0,0,0,.78);padding:40px 20px}
+.modal.is-open{display:flex;align-items:flex-start;justify-content:center}
+.modal-content{background:#fff;width:100%;max-width:1200px;margin:auto;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.modal-content:focus{outline:none}
+.modal.narrow .modal-content{max-width:860px}
+.modal-header{position:relative;padding:22px 84px 22px 32px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px}
+.modal-header h2{margin:0;color:var(--ink);font-size:24px;font-weight:700}
+.modal-header .close{position:absolute;top:18px;right:22px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#f2f2f2;color:#333;cursor:pointer;transition:background-color .2s ease,color .2s ease}
+.modal-header .close svg{width:14px;height:14px}
+.modal-body{padding:32px;max-height:calc(100vh - 175px);max-height:calc(100dvh - 175px);overflow-y:auto;overscroll-behavior:contain}
+.filter-container{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{padding:4px 18px;background:#f1f1f1;border:0;border-radius:20px;cursor:pointer;font-family:"Poppins";font-size:14px;line-height:2;color:#444;transition:background-color .2s ease,color .2s ease}
+.filter-btn.active{background:var(--main);color:#fff}
+@media (hover:hover){
+	.modal-header .close:hover{background:var(--main);color:#fff}
+	.filter-btn:not(.active):hover{background:#e2e2e2}
+}
+.projects-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:26px}
+.project-card{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.project-card[hidden]{display:none}
+.project-header{padding:18px 22px 16px}
+.project-header h3{margin:0 0 4px;font-size:18px;color:var(--ink)}
+.project-date{font-size:14px}
+.project-image{height:210px;overflow:hidden;background:#f3f3f3}
+.project-image img{width:100%;height:100%;object-fit:cover;display:block}
+.project-image.fit{background:#fff;border-block:1px solid var(--line)}
+.project-image.fit img{object-fit:contain;padding:12px}
+.project-image svg{width:100%;height:100%;fill:none;display:block}
+.project-content{padding:18px 22px 22px;display:flex;flex-direction:column;flex:1}
+.project-content p,.project-content li{line-height:1.65;font-size:15px}
+.project-content ul{margin:0;padding-left:18px}
+.project-content li + li{margin-top:5px}
+.project-content .project-tags{margin-top:auto;padding-top:16px}
+.project-content .go{margin-top:10px}
+.modal a:not(.x){color:var(--main);font-weight:700;text-underline-offset:3px}
+.modal .note{margin-top:26px;font-size:15px}
+.pub{padding-bottom:22px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.pub:last-of-type{border-bottom:0}
+.pub h3{font-size:18px;line-height:1.45;margin:2px 0 6px}
+.modal .pub h3 a{color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:var(--main);text-decoration-thickness:2px}
+.pub p{line-height:1.7;font-size:15px}
+.pub .y{font-family:"Poppins";font-weight:600;color:var(--main);font-size:15px}
+.sub{font-size:20px;font-weight:700;margin:34px 0 18px}
+body.modal-open{overflow:hidden}
+.ryker_tm_copyright .text p{text-align:left}
+
+@media (max-width:1600px){.ryker_tm_hero .job h1{font-size:55px;line-height:1.2}}
+@media (max-width:1040px){
+	.ryker_tm_hero .job h1{font-size:50px}
+	.has_list .services_inner{display:block}
+	.has_list .ryker_tm_title{float:none;margin-bottom:36px}
+	.has_list.ryker_tm_services{padding:90px 0 60px}
+}
+@media (max-width:360px){.ryker_tm_services .right ul li .list_inner{padding:24px 14px !important}.ryker_tm_services .right ul li .title{font-size:15px !important}}
+@media (max-width:768px){
+	.container{padding:0 24px}
+	.ryker_tm_hero .job h1{font-size:clamp(28px,8.6vw,35px)}
+	.ryker_tm_hero .desc p{text-align:center}
+	.ryker_tm_hero,.ryker_tm_hero .container{height:auto;min-height:100vh;min-height:100svh}
+	.ryker_tm_hero .container{display:flex}
+	.ryker_tm_hero .content{height:auto;padding:115px 0 50px}
+	.ryker_tm_services .right ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;height:auto !important}
+	.ryker_tm_services .right ul li{position:static !important;width:auto;margin:0;transform:none !important}
+	.ryker_tm_services .right ul li .list_inner{height:100%;padding:28px 20px}
+	.ryker_tm_services .right ul li .title{font-size:17px}
+	.projects_button{padding:40px 0 90px}
+	.counter_number{font-size:68px}
+	.modal{padding:0}
+	.modal-content{border-radius:0;min-height:100%}
+	.modal-header{padding:18px 74px 18px 22px}
+	.modal-header .close{top:12px;right:14px}
+	.modal-body{padding:24px 22px 40px;max-height:none}
+	.ryker_tm_mobile_menu .mobile_menu_inner{padding:12px 24px}
+	.ryker_tm_mobile_menu .dropdown .dropdown_inner{padding:15px 24px 22px;max-height:calc(100vh - 80px);overflow-y:auto}
+	.ryker_tm_mobile_menu .dropdown .dropdown_inner ul li a{padding:6px 0;width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+	*,*::before,*::after{animation:none !important;transition:none !important}
+	.wow{visibility:visible !important}
+	.progress_inner .background .bar{width:100%}
+}
