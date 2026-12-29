@@ -33,14 +33,16 @@ The site uses the Ryker template by Marketify. There is no build step.
 |---|---|
 | `index.html` | All page content, including the pop-up lists |
 | `css/site.css` | Changes on top of the template (`css/style.css`, `css/colors.css`) |
-| `js/site.js` | Pop-up lists, the project filter, and the check for a newer version of the page |
+| `js/site.js` | Project view and photo transition, stacking cards, magnetic buttons, text scramble, the project filter, and the check for a newer version of the page |
 | `video/1.mp4` | The biosignal animation inside the headline |
-| `img/portfolio/`, `img/projects/` | Project photos |
+| `img/portfolio/`, `img/projects/`, `img/about/` | Project photos and portraits. A name ending in `-800` is the smaller copy that phones load |
 | `Profile.pdf` | The CV behind the "Download CV" button |
 
-The bars under Services count how many of the 20 projects used each skill. Update them when the project list changes.
+The bars under Services count how many of the 23 projects used each skill. Update them when the project list changes.
 
-After changing `css/site.css`, `js/site.js`, `js/init.js`, or `Profile.pdf`, change the `?v=` number after its name in `index.html`, so that browsers load the new file.
+Each project has its own link, for example `#project/pantau`. The last part is the `data-slug` of its card in `index.html`.
+
+After changing `css/site.css`, `js/site.js`, `js/init.js`, `js/plugins.js`, or `Profile.pdf`, change the `?v=` number after its name in `index.html`, so that browsers load the new file.
 
 Every push to `main` deploys to GitHub Pages through `.github/workflows/static.yml`.
 

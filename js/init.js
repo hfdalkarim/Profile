@@ -308,7 +308,7 @@ function ryker_tm_preloader(){
 	if (!isMobile) {
 		setTimeout(function() {
 			preloader.addClass('preloaded');
-		}, 350);
+		}, 120);
 		setTimeout(function() {
 			preloader.remove();
 		}, 1500);
@@ -347,9 +347,9 @@ function ryker_tm_cursor(){
             o = !1;
         window.onmousemove = function (s) {
             o || (t.style.transform = "translate(" + s.clientX + "px, " + s.clientY + "px)"), e.style.transform = "translate(" + s.clientX + "px, " + s.clientY + "px)", n = s.clientY, i = s.clientX
-        }, $("body").on("mouseenter", "a, .ryker_tm_topbar .trigger, .cursor-pointer", function () {
+        }, $("body").on("mouseenter", "a, button, .ryker_tm_topbar .trigger, .cursor-pointer", function () {
             e.classList.add("cursor-hover"), t.classList.add("cursor-hover")
-        }), $("body").on("mouseleave", "a, .ryker_tm_topbar .trigger, .cursor-pointer", function () {
+        }), $("body").on("mouseleave", "a, button, .ryker_tm_topbar .trigger, .cursor-pointer", function () {
             $(this).is("a") && $(this).closest(".cursor-pointer").length || (e.classList.remove("cursor-hover"), t.classList.remove("cursor-hover"))
         }), e.style.visibility = "visible", t.style.visibility = "visible"
     }

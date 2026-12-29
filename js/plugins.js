@@ -219,7 +219,7 @@ Repository: https://github.com/scottalguire/grouploop
 
 		scrollTo: function(target, callback) {
 			var offset 		= $(target).offset().top;
-			var topbar		= jQuery('.ryker_tm_topbar').outerHeight();
+			var topbar		= jQuery('.ryker_tm_topbar:visible, .ryker_tm_mobile_menu:visible .mobile_menu_inner').first().outerHeight() || 0;
 			
 			if(jQuery('.ryker_tm_topbar').length){
 				$('html, body').animate({

@@ -10,7 +10,7 @@
 @font-face{font-family:"Mulish";font-weight:200 1000;font-display:swap;src:url(font/mulish-latin-wght-normal.woff2) format("woff2")}
 
 /* The theme colour as one variable, so everything below follows the colour picker */
-.ryker_tm_all_wrap{--main:#d1701f;--ink:#1d1d1d;--text:#5f5f5f;--line:#e6e6e6}
+.ryker_tm_all_wrap{--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--main:#d1701f;--ink:#1d1d1d;--text:#5f5f5f;--line:#e6e6e6}
 .ryker_tm_all_wrap[data-color="blue"]{--main:#4169e1}
 .ryker_tm_all_wrap[data-color="green"]{--main:#66B95C}
 .ryker_tm_all_wrap[data-color="pink"]{--main:#ff5e94}
@@ -27,7 +27,7 @@
 /* Base */
 body{color:#5f5f5f}
 p{text-align:left;text-wrap:pretty}
-.ryker_tm_all_wrap :is(a,button):focus-visible{outline:3px solid var(--main);outline-offset:3px;border-radius:4px}
+.ryker_tm_all_wrap :is(a,button):focus-visible{outline:3px solid var(--main);outline-offset:3px}
 .ryker_tm_section{scroll-margin-top:60px}
 .ryker_tm_title h3{text-wrap:balance}
 .skip{position:absolute;left:-9999px;top:0;z-index:100001;background:#000;color:#fff;padding:10px 20px}
@@ -57,15 +57,22 @@ p{text-align:left;text-wrap:pretty}
 @media (hover:hover){.ryker_tm_services .right ul li .list_inner:hover{transform:translateY(-6px);box-shadow:0 14px 30px rgba(0,0,0,.12)}}
 
 /* Portfolio */
-.ryker_tm_portfolio .portfolio_list .details{right:30px;bottom:26px;left:30px}
-.ryker_tm_portfolio .portfolio_list .details h3{line-height:1.3;margin-bottom:4px}
-.ryker_tm_portfolio .portfolio_list .overlay{background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.35) 65%,rgba(0,0,0,.2))}
-.ryker_tm_portfolio .portfolio_list ul li:focus-within :is(.overlay,.details){opacity:1;visibility:visible}
-@media (hover:none){
-	.mouse-cursor{display:none}
-	.ryker_tm_portfolio .portfolio_list .overlay{opacity:1;visibility:visible;background:linear-gradient(to top,rgba(0,0,0,.8),rgba(0,0,0,0) 60%)}
-	.ryker_tm_portfolio .portfolio_list .details{opacity:1;visibility:visible}
+.ryker_tm_portfolio .portfolio_list ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:44px 46px;margin:0}
+.ryker_tm_portfolio .portfolio_list ul li{width:auto;float:none;margin:0;padding:0}
+.ryker_tm_portfolio .portfolio_list ul li .list_inner{display:block;float:none;padding:0;border:0;background:none;text-align:left;color:#fff;cursor:pointer;border-radius:12px;box-shadow:0 0 0 var(--main),0 0 0 #1d1d1d;transition:translate .25s var(--ease-out),box-shadow .25s var(--ease-out)}
+.ryker_tm_portfolio .portfolio_list ul li .image{display:block;aspect-ratio:1;overflow:hidden;border-radius:12px;background:#e9e9e9}
+.ryker_tm_portfolio .portfolio_list ul li .image img{display:block;width:100%;height:100%;object-fit:cover;opacity:1;transition:scale .5s var(--ease-out)}
+.ryker_tm_portfolio .portfolio_list .overlay{border-radius:12px;opacity:1;visibility:visible;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.12) 48%,rgba(0,0,0,0) 65%)}
+.ryker_tm_portfolio .portfolio_list .details{right:24px;bottom:20px;left:24px;opacity:1;visibility:visible}
+.portfolio_list .details .t{display:block;font:600 18px/1.35 "Poppins";letter-spacing:0}
+.portfolio_list .details .k{display:block;font-size:14px;line-height:1.6;opacity:.85}
+.ryker_tm_portfolio .portfolio_list ul li .list_inner:hover{animation:none}
+.portfolio_list ul li .list_inner:active{scale:.985}
+@media (hover:hover) and (pointer:fine){
+	.ryker_tm_portfolio .portfolio_list ul li .list_inner:hover{translate:-5px -5px;box-shadow:7px 7px 0 var(--main),13px 13px 0 #1d1d1d}
+	.ryker_tm_portfolio .portfolio_list ul li .list_inner:hover .image img{scale:1.04}
 }
+@media (min-width:1041px){.portfolio_list ul li:nth-child(3n+2){margin-top:44px !important}.portfolio_list ul li:nth-child(3n+2) + li{margin-top:0}}
 
 /* Projects */
 @media (min-width:1041px){
@@ -94,7 +101,17 @@ p{text-align:left;text-wrap:pretty}
 .has_list .services_inner{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);column-gap:70px}
 .has_list.ryker_tm_services{padding:120px 0 70px}
 .ryker_tm_section:nth-of-type(n) > .has_list{border-top:1px solid #efefef}
-.has_list .more{grid-column:2;padding-top:12px}
+.has_list .services_inner{grid-template-rows:auto 1fr}
+.has_list .side{grid-column:1;grid-row:1/span 2;align-self:start}
+.has_list .side .ryker_tm_title{float:none}
+.has_list .side + div{grid-column:2;grid-row:1}
+.has_list .more{grid-column:2;grid-row:2;padding-top:12px}
+.side_photos{position:relative;margin-top:34px}
+.side_photo{display:block;width:100%;padding:0;border:0;background:#e9e9e9;border-radius:12px;overflow:hidden;cursor:zoom-in;transition:scale .16s var(--ease-out)}
+.side_photo img{display:block;width:100%;height:auto;transition:scale .5s var(--ease-out)}
+.side_photo:active{scale:.985}
+.side_photo.second{position:absolute;right:-26px;bottom:-54px;width:46%;border-radius:10px;box-shadow:0 0 0 8px #f9f9f9}
+@media (hover:hover) and (pointer:fine){.side_photo:hover img{scale:1.03}}
 .education_item,.experience_item,.certificate_item{margin-bottom:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
 :is(.education_item,.experience_item,.certificate_item):last-child{border-bottom:0;margin-bottom:0}
 .education_header,.experience_header,.certificate_header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 24px;margin-bottom:6px;font-size:15px}
@@ -124,12 +141,18 @@ p{text-align:left;text-wrap:pretty}
 @media (hover:hover){.ryker_tm_contact .short_info ul li .info a:hover{color:#000;text-decoration:underline;text-underline-offset:4px}}
 @media (max-width:1200px) and (min-width:769px){.ryker_tm_contact .short_info ul li{width:50%}}
 
-/* Modals */
-.modal{display:none;position:fixed;z-index:1000;inset:0;overflow:auto;overscroll-behavior:contain;background:rgba(0,0,0,.78);padding:40px 20px}
-.modal.is-open{display:flex;align-items:flex-start;justify-content:center}
-.modal-content{background:#fff;width:100%;max-width:1200px;margin:auto;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
-.modal-content:focus{outline:none}
+/* Dialogs */
+.modal{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;overflow:auto;overscroll-behavior:contain;background:none;color:inherit;padding:40px 20px;opacity:0;transition:opacity .15s ease,overlay .15s allow-discrete,display .15s allow-discrete}
+.modal[open]{display:flex;align-items:flex-start;justify-content:center;opacity:1;transition-duration:.22s}
+.modal::backdrop{background:rgba(0,0,0,.78);opacity:0;transition:opacity .15s ease,overlay .15s allow-discrete,display .15s allow-discrete}
+.modal[open]::backdrop{opacity:1;transition-duration:.22s}
+@starting-style{.modal[open],.modal[open]::backdrop{opacity:0}.modal[open] .modal-content{transform:scale(.98)}}
+.modal-content{background:#fff;width:100%;max-width:1200px;margin:auto;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.2),0 24px 70px rgba(0,0,0,.35);overflow:hidden;transition:transform .22s var(--ease-out)}
 .modal.narrow .modal-content{max-width:860px}
+html.locked{overflow-y:hidden}
+html.locked body,html.locked .ryker_tm_topbar{padding-right:var(--bar,0)}
+html.locked .ryker_tm_settings{margin-right:var(--bar,0)}
+html.morphing .modal,html.morphing .modal::backdrop,html.morphing .modal-content{transition:none}
 .modal-header{position:relative;padding:22px 84px 22px 32px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px}
 .modal-header h2{margin:0;color:var(--ink);font-size:24px;font-weight:700}
 .modal-header .close{position:absolute;top:18px;right:22px;width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#f2f2f2;color:#333;cursor:pointer;transition:background-color .2s ease,color .2s ease}
@@ -168,14 +191,14 @@ p{text-align:left;text-wrap:pretty}
 .pub p{line-height:1.7;font-size:15px}
 .pub .y{font-family:"Poppins";font-weight:600;color:var(--main);font-size:15px}
 .sub{font-size:20px;font-weight:700;margin:34px 0 18px}
-body.modal-open{overflow:hidden}
 .ryker_tm_copyright .text p{text-align:left}
 
 @media (max-width:1600px){.ryker_tm_hero .job h1{font-size:55px;line-height:1.2}}
 @media (max-width:1040px){
 	.ryker_tm_hero .job h1{font-size:50px}
 	.has_list .services_inner{display:block}
-	.has_list .ryker_tm_title{float:none;margin-bottom:36px}
+	.has_list .side{margin-bottom:40px}
+	.has_list .ryker_tm_title{float:none;margin:0}
 	.has_list.ryker_tm_services{padding:90px 0 60px}
 }
 @media (max-width:360px){.ryker_tm_services .right ul li .list_inner{padding:24px 14px !important}.ryker_tm_services .right ul li .title{font-size:15px !important}}
@@ -205,4 +228,221 @@ body.modal-open{overflow:hidden}
 	*,*::before,*::after{animation:none !important;transition:none !important}
 	.wow{visibility:visible !important}
 	.progress_inner .background .bar{width:100%}
+}
+
+/* ------------------------------------------------------------------
+   Interaction layer
+   ------------------------------------------------------------------ */
+html,body{overflow-x:clip}
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+a,button,[role="button"]{touch-action:manipulation}
+button,[role="button"]{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Scroll entrances: shorter and calmer than the template's */
+.wow{animation-duration:.6s !important;animation-timing-function:cubic-bezier(.23,1,.32,1) !important}
+@keyframes fadeInUp{from{opacity:0;transform:translate3d(0,20px,0)}to{opacity:1;transform:none}}
+@keyframes fadeInLeft{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:none}}
+@keyframes fadeInRight{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}
+
+/* The opening curtain lifts sooner */
+.preloaded .loader_line{height:250px !important;transform:scaleY(3)}
+.preloaded:before,.preloaded:after{animation:curtain .3s ease-in-out .12s forwards}
+.preloaded:before{transform-origin:left}
+.preloaded:after{transform-origin:right}
+@keyframes curtain{to{transform:scaleX(0)}}
+
+/* Press feedback */
+:is(.view_all_projects_btn,.list_btn,.category_item,.filter-btn,.ryker_tm_button a,.modal-header .close,.pv_nav button):active{scale:.97}
+.view_all_projects_btn,.list_btn{transition:background-color .2s ease,color .2s ease,scale .14s var(--ease-out)}
+.ryker_tm_button a{transition:background-color .2s ease,color .2s ease,scale .14s var(--ease-out)}
+[data-magnetic]{will-change:translate}
+
+/* Text scramble */
+.scr{position:relative;display:inline-block;white-space:nowrap}
+.ryker_tm_title h3 span{margin:0;font:inherit;color:inherit;text-transform:none}
+.scr > :first-child{opacity:0}
+.scr > :last-child{position:absolute;inset:0;overflow:hidden}
+
+/* Stacking cards */
+.stack_head{padding:80px 0 46px;display:flow-root}
+.stack_head .ryker_tm_title{float:none}
+.stack_card{margin-bottom:36px}
+.stack.pinned .stack_card{position:sticky;top:calc(104px + var(--i) * 12px)}
+.stack_inner{position:relative;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);min-height:430px;background:#fff;border-radius:20px;overflow:hidden;transform-origin:50% 0;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 1px 2px rgba(0,0,0,.05),0 18px 40px -18px rgba(0,0,0,.22)}
+.stack_inner::after{content:"";position:absolute;inset:0;background:#000;opacity:var(--shade,0);pointer-events:none}
+.stack_text{display:flex;flex-direction:column;align-items:flex-start;padding:38px 40px 36px}
+.stack_text h3{font-size:26px;line-height:1.28;letter-spacing:-.01em;color:var(--ink);margin:4px 0 12px;text-wrap:balance}
+.stack_text p{line-height:1.75}
+.stack_text dl{display:flex;flex-wrap:wrap;gap:12px 24px;margin:20px 0 26px}
+.stack_text dl > div{display:flex;flex-direction:column-reverse}
+.stack_text dt{font-size:13px;line-height:1.5;letter-spacing:.2px}
+.stack_text dd{margin:0;font:700 20px/1.3 "Poppins";color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.stack_text .list_btn{margin-top:auto}
+.stack_media{position:relative;border:0;padding:0;background:#ececec;overflow:hidden;cursor:pointer}
+.stack_media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:scale .6s var(--ease-out)}
+@media (hover:hover) and (pointer:fine){.stack_media:hover img{scale:1.03}}
+@media (hover:none){.mouse-cursor{display:none}}
+
+/* Project cards and project view */
+.card_open{display:inline;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;user-select:text}
+.project-card .project-image{cursor:pointer}
+.project-card .more_detail{display:none}
+@media (hover:hover) and (pointer:fine){.card_open:hover{color:var(--main)}}
+.pv_nav{display:flex;gap:8px}
+.pv_nav button,.modal-header .close{width:44px;height:44px;display:grid;place-items:center;border:0;border-radius:50%;background:#f2f2f2;color:#333;cursor:pointer}
+.pv_nav svg{width:15px;height:15px}
+.pv_nav span{display:none}
+.modal-header h2:focus{outline:none}
+svg{fill:currentColor}
+.project_view .modal-header h2{flex:1 1 260px;line-height:1.3;text-wrap:balance}
+.project_view .modal-body{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:36px;align-items:start}
+.project_view .modal-content{max-width:1240px}
+.pv_media{margin:0}
+.pv_frame{border-radius:12px;overflow:hidden;background:#f1f1f1}
+.pv_frame img{display:block;width:100%;height:auto;max-height:min(56vh,640px);object-fit:cover}
+.pv_frame svg{display:block;width:100%;height:auto;fill:none}
+.pv_media figcaption{font-size:14px;line-height:1.6;margin-top:10px}
+.pv_media figcaption:empty{display:none}
+.pv_thumbs{display:flex;gap:10px;margin-top:14px}
+.pv_thumbs:empty{display:none}
+.pv_thumbs button{width:84px;height:62px;padding:0;border:0;border-radius:8px;overflow:hidden;cursor:pointer;background:#eee;outline-offset:2px}
+.pv_thumbs button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--main)}
+.pv_thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.pv_text .project-content{padding:6px 0 0}
+.pv_text .project-content p,.pv_text .project-content li{font-size:16px;line-height:1.75}
+.pv_text .more_detail{margin-top:16px}
+.pv_text .more_detail p{margin-top:14px}
+.project_view.photo .modal-content{max-width:min(1100px,94vw);width:auto}
+.project_view.photo .modal-body{display:block}
+.project_view.photo .pv_nav{display:none}
+.project_view.photo .pv_frame{background:none}
+.project_view.photo .pv_frame img{width:auto;max-width:100%;max-height:calc(100dvh - 240px);object-fit:contain;margin:0 auto;border-radius:12px}
+
+/* Shared element transition */
+::view-transition{pointer-events:none}
+::view-transition-group(root){animation-duration:.26s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.26s;animation-timing-function:ease}
+::view-transition-group(shared-picture){animation-duration:.42s;animation-timing-function:cubic-bezier(.32,.72,0,1);border-radius:12px;overflow:clip}
+::view-transition-old(shared-picture),::view-transition-new(shared-picture){height:100%;width:100%;object-fit:cover;animation-duration:.22s}
+
+/* ------------------------------------------------------------------
+   Screen sizes, from a 280 px foldable to a 4K monitor
+   ------------------------------------------------------------------ */
+.container{padding-left:max(40px,env(safe-area-inset-left));padding-right:max(40px,env(safe-area-inset-right))}
+.ryker_tm_topbar .topbar_inner{padding-top:12px;padding-bottom:12px;padding-left:max(60px,env(safe-area-inset-left));padding-right:max(50px,env(safe-area-inset-right))}
+.ryker_tm_hero{height:auto;min-height:100vh;min-height:100svh}
+.ryker_tm_hero .container{height:auto;min-height:100vh;min-height:100svh;display:flex}
+.ryker_tm_hero .content{height:auto;padding:110px 0 60px}
+
+@media (min-width:2000px){
+	body{font-size:18px;line-height:33px}
+	.container{max-width:1560px}
+	.ryker_tm_hero .job h1{font-size:92px}
+	.ryker_tm_hero .avatar{min-width:600px;min-height:600px}
+	.ryker_tm_title h3{font-size:34px}
+	.ryker_tm_title{max-width:620px}
+	.stack_inner{min-height:600px}
+	.stack_text{padding:64px}
+	.stack_text h3{font-size:36px}
+	.stack_text dd{font-size:28px}
+	.modal-content{max-width:1480px}
+	.project_view .modal-content{max-width:1560px}
+}
+@media (min-width:3000px){
+	body{font-size:22px;line-height:40px}
+	.container{max-width:2100px}
+	.ryker_tm_hero .job h1{font-size:124px}
+	.ryker_tm_hero .avatar{min-width:800px;min-height:800px}
+	.ryker_tm_title h3{font-size:44px}
+	.ryker_tm_title{max-width:820px}
+	.stack_inner{min-height:760px}
+	.stack_text h3{font-size:46px}
+}
+/* Tablets and small laptops keep the picture beside the headline */
+@media (min-width:700px) and (max-width:1040px){
+	.ryker_tm_hero .content{flex-direction:row;justify-content:space-between;text-align:left;gap:36px}
+	.ryker_tm_hero .desc p{text-align:left}
+	.ryker_tm_hero .job h1{font-size:clamp(34px,5.4vw,50px)}
+	.ryker_tm_hero .avatar{min-width:0;min-height:0;width:36vw;max-width:340px;height:auto;aspect-ratio:1;flex:none;margin:0}
+	.ryker_tm_portfolio .portfolio_list ul{gap:28px}
+	.has_list .side{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
+	.side_photos{margin:0}
+	.side_photo:not(.second) img{aspect-ratio:4/3;object-fit:cover}
+	.ryker_tm_services .right ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;height:auto !important;margin:0}
+	.ryker_tm_services .right ul li{position:static !important;width:auto;margin:0 !important;padding:0;transform:none}
+	.ryker_tm_services .right ul li .list_inner{height:100%;padding:32px 26px}
+	.side_photo.second{right:-10px;bottom:-24px;width:42%}
+	.has_list .side:not(:has(.side_photos)){display:block}
+	.ryker_tm_contact .short_info ul li{width:50%}
+}
+@media (max-width:1040px){
+	.ryker_tm_mobile_menu .mobile_menu_inner{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
+	.ryker_tm_mobile_menu .mobile_in .logo img{max-height:46px}
+	.ryker_tm_section{scroll-margin-top:48px}
+	.ryker_tm_settings{display:none}
+	.stack_head{padding:60px 0 34px}
+	.stack.pinned .stack_card{top:calc(74px + var(--i) * 10px)}
+	.stack_inner{min-height:400px}
+	.stack_text{padding:32px}
+	.stack_text h3{font-size:23px}
+	.project_view .modal-body{gap:26px}
+}
+@media (max-width:768px){
+	.container{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+	.ryker_tm_portfolio .portfolio_list ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+	.ryker_tm_portfolio .portfolio_list .details{right:14px;bottom:12px;left:14px}
+	.portfolio_list .details .t{font-size:15px}
+	.portfolio_list .details .k{font-size:13px}
+	.modal{padding:0}
+	.modal-content,.project_view .modal-content,.project_view.photo .modal-content{border-radius:0;min-height:100%;max-width:none;width:100%}
+	.modal-header{position:sticky;top:0;z-index:3;background:#fff;padding:max(14px,env(safe-area-inset-top)) 74px 14px 22px}
+	.modal-header .close{top:max(10px,env(safe-area-inset-top))}
+	.modal-body{padding:22px 22px calc(40px + env(safe-area-inset-bottom));max-height:none;overflow:visible}
+	.modal .modal-content{overflow:visible}
+	.project_view .modal-body{grid-template-columns:minmax(0,1fr);gap:20px}
+	.project_view .modal-header h2{font-size:19px}
+	.pv_frame img{max-height:58vh;max-height:58svh}
+	.pv_nav{position:fixed;left:0;right:0;bottom:0;z-index:4;justify-content:space-between;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+	.pv_nav button{display:flex;align-items:center;gap:10px;width:auto;padding:0 18px;border-radius:24px;font:500 15px "Poppins"}
+	.pv_nav span{display:inline}
+	.project_view:not(.photo) .modal-body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+	.side_photos{margin-top:26px}
+	.side_photo:not(.second) img{aspect-ratio:4/3;object-fit:cover}
+	.side_photo.second{right:-8px;bottom:-26px;width:38%}
+	.has_list .side:has(.second){margin-bottom:62px}
+}
+@media (max-width:699px){
+	.stack_inner{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0;border-radius:16px}
+	.stack_media{order:-1;height:clamp(140px,23svh,230px)}
+	.stack_text{padding:18px 20px 20px}
+	.stack_text h3{font-size:20px;margin:0 0 8px}
+	.stack_text p{font-size:15px;line-height:1.55}
+	.stack_text .project-date{line-height:1.6}
+	.stack_text dl{margin:12px 0 16px;gap:6px 18px}
+	.stack_text dd{font-size:17px}
+	.stack_text .list_btn{padding:9px 28px;font-size:15px}
+	.stack_card{margin-bottom:22px}
+	.stack.pinned .stack_card{top:calc(70px + var(--i) * 7px)}
+}
+@media (max-width:359px){
+	.ryker_tm_portfolio .portfolio_list ul{grid-template-columns:minmax(0,1fr)}
+	.ryker_tm_hero .job h1{font-size:26px}
+	.filter-btn{padding:4px 13px}
+}
+/* Phones held sideways */
+@media (max-height:500px) and (orientation:landscape){
+	.ryker_tm_hero .content{flex-direction:row;justify-content:space-between;text-align:left;gap:30px;padding:84px 0 34px}
+	.ryker_tm_hero .desc p{text-align:left}
+	.ryker_tm_hero .job h1{font-size:clamp(26px,4.6vw,40px)}
+	.ryker_tm_hero .avatar{min-width:0;min-height:0;width:30vw;max-width:230px;height:auto;aspect-ratio:1;flex:none;margin:0}
+	.ryker_tm_portfolio .portfolio_list ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+	.stack_inner{grid-template-columns:minmax(0,5fr) minmax(0,5fr);grid-template-rows:auto;min-height:0}
+	.stack_media{order:0;height:auto}
+	.project_view .modal-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+	.pv_frame img{max-height:74vh}
+}
+@media (prefers-reduced-motion:reduce){
+	*,*::before,*::after{animation:none !important;transition:none !important}
+	::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
 }
