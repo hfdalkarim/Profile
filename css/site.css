@@ -150,7 +150,8 @@ p{text-align:left;text-wrap:pretty}
 .modal-content{background:#fff;width:100%;max-width:1200px;margin:auto;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.2),0 24px 70px rgba(0,0,0,.35);overflow:hidden;transition:transform .22s var(--ease-out)}
 .modal.narrow .modal-content{max-width:860px}
 html.locked{overflow-y:hidden}
-html.locked body,html.locked .ryker_tm_topbar{padding-right:var(--bar,0)}
+html.locked body,html.locked .ryker_tm_mobile_menu{width:calc(100% - var(--bar,0px))}
+html.locked .ryker_tm_topbar{padding-right:var(--bar,0)}
 html.locked .ryker_tm_settings{margin-right:var(--bar,0)}
 html.morphing .modal,html.morphing .modal::backdrop,html.morphing .modal-content{transition:none}
 .modal-header{position:relative;padding:22px 84px 22px 32px;border-bottom:1px solid var(--line);display:flex;align-items:center;flex-wrap:wrap;gap:14px 28px}
