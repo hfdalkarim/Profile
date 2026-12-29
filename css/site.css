@@ -112,6 +112,23 @@ p{text-align:left;text-wrap:pretty}
 .side_photo:active{scale:.985}
 .side_photo.second{position:absolute;right:-26px;bottom:-54px;width:46%;border-radius:10px;box-shadow:0 0 0 8px #f9f9f9}
 @media (hover:hover) and (pointer:fine){.side_photo:hover img{scale:1.03}}
+/* Photo wall beside the work experience */
+.side_photos.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wall .side_photo img{aspect-ratio:1;height:100%;object-fit:cover}
+.wall .side_photo.wide{grid-column:span 2}
+.wall .side_photo.wide img{aspect-ratio:16/10}
+@media (max-width:1040px){.wall .side_photo:nth-child(n+7){display:none}}
+/* Small photos under a job or a certificate */
+.strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.strip button{flex:0 1 auto;height:112px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#e9e9e9;cursor:zoom-in;transition:scale .16s var(--ease-out)}
+.strip img{display:block;width:auto;height:100%;max-width:190px;object-fit:cover;transition:scale .5s var(--ease-out)}
+.strip button:active{scale:.97}
+@media (hover:hover) and (pointer:fine){.strip button:hover img{scale:1.04}}
+:is(.education_description,.experience_description) ul{margin:10px 0 0;padding-left:20px}
+:is(.education_description,.experience_description) li{list-style:disc;line-height:1.7;margin-bottom:4px}
+.modal-body > .sub:first-child{margin-top:0}
+.cid{font-size:14px;color:#6a6a6a;overflow-wrap:anywhere}
+.pub .res{margin-top:8px}
 .education_item,.experience_item,.certificate_item{margin-bottom:28px;padding-bottom:26px;border-bottom:1px solid var(--line)}
 :is(.education_item,.experience_item,.certificate_item):last-child{border-bottom:0;margin-bottom:0}
 .education_header,.experience_header,.certificate_header{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 24px;margin-bottom:6px;font-size:15px}
@@ -316,9 +333,13 @@ svg{fill:currentColor}
 .pv_text .more_detail p{margin-top:14px}
 .project_view.photo .modal-content{max-width:min(1100px,94vw);width:auto}
 .project_view.photo .modal-body{display:block}
-.project_view.photo .pv_nav{display:none}
+.project_view.photo.single .pv_nav{display:none}
 .project_view.photo .pv_frame{background:none}
-.project_view.photo .pv_frame img{width:auto;max-width:100%;max-height:calc(100dvh - 240px);object-fit:contain;margin:0 auto;border-radius:12px}
+.project_view.photo .pv_frame{border-radius:0}
+.project_view.photo .pv_frame img{--room:calc(100dvh - 250px);width:min(100%,var(--w) * 1.25px,var(--room) * var(--w) / var(--h));aspect-ratio:var(--w)/var(--h);height:auto;max-height:none;object-fit:cover;margin:0 auto;border-radius:12px}
+.project_view.photo:not(.single) .pv_frame img{--room:calc(100dvh - 350px)}
+.project_view.photo figcaption,.project_view.photo .pv_thumbs{text-align:center;justify-content:center}
+.pv_thumbs{flex-wrap:wrap}
 
 /* Shared element transition */
 ::view-transition{pointer-events:none}
@@ -369,7 +390,7 @@ svg{fill:currentColor}
 	.ryker_tm_portfolio .portfolio_list ul{gap:28px}
 	.has_list .side{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
 	.side_photos{margin:0}
-	.side_photo:not(.second) img{aspect-ratio:4/3;object-fit:cover}
+	.side_photo:not(.second,.wall *) img{aspect-ratio:4/3;object-fit:cover}
 	.ryker_tm_services .right ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;height:auto !important;margin:0}
 	.ryker_tm_services .right ul li{position:static !important;width:auto;margin:0 !important;padding:0;transform:none}
 	.ryker_tm_services .right ul li .list_inner{height:100%;padding:32px 26px}
@@ -407,13 +428,17 @@ svg{fill:currentColor}
 	.pv_nav{position:fixed;left:0;right:0;bottom:0;z-index:4;justify-content:space-between;padding:8px 14px calc(8px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
 	.pv_nav button{display:flex;align-items:center;gap:10px;width:auto;padding:0 18px;border-radius:24px;font:500 15px "Poppins"}
 	.pv_nav span{display:inline}
-	.project_view:not(.photo) .modal-body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+	.project_view:not(.single) .modal-body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
 	.side_photos{margin-top:26px}
-	.side_photo:not(.second) img{aspect-ratio:4/3;object-fit:cover}
+	.side_photo:not(.second,.wall *) img{aspect-ratio:4/3;object-fit:cover}
+	.project_view.photo:not(.single) .pv_frame img{--room:calc(100svh - 330px)}
 	.side_photo.second{right:-8px;bottom:-26px;width:38%}
 	.has_list .side:has(.second){margin-bottom:62px}
 }
 @media (max-width:699px){
+	.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+	.strip button{height:auto;aspect-ratio:1}
+	.strip img{width:100%;max-width:none}
 	.stack_inner{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr;min-height:0;border-radius:16px}
 	.stack_media{order:-1;height:clamp(140px,23svh,230px)}
 	.stack_text{padding:18px 20px 20px}
@@ -442,6 +467,10 @@ svg{fill:currentColor}
 	.stack_media{order:0;height:auto}
 	.project_view .modal-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 	.pv_frame img{max-height:74vh}
+	.project_view.photo .modal-header{padding-top:10px;padding-bottom:10px}
+	.project_view.photo .modal-body{padding-top:14px;padding-bottom:14px}
+	.project_view.photo .pv_thumbs,.project_view.photo figcaption{display:none}
+	.project_view.photo .pv_frame img,.project_view.photo:not(.single) .pv_frame img{--room:calc(100dvh - 206px)}
 }
 @media (prefers-reduced-motion:reduce){
 	*,*::before,*::after{animation:none !important;transition:none !important}

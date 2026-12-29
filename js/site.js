@@ -28,6 +28,8 @@
 	var layers = [];        // open dialogs, oldest first
 	var origin = null;      // the element the shared picture came from
 	var current = null;     // slug in the project view
+	var group = [];         // photos that belong together in the photo view
+	var at = 0;             // which of them is shown
 	var running = null;     // view transition in progress
 	var leaving = false;    // waiting for the browser to go back
 
@@ -86,6 +88,7 @@
 		if (dialog === view) {
 			var target = origin;
 			var card = current && $('#card-' + current);
+			if (!current && group.length) { target = $('img', group[at]); }
 			if (layers.length && card && !card.hidden) { target = picture(card); }
 			current = null;
 			if (layers.length || onScreen(target)) {
@@ -148,7 +151,8 @@
 		var date = $('.project-date', card).cloneNode(true);
 		var body = $('.project-content', card).cloneNode(true);
 		text.replaceChildren(date, body);
-		view.classList.remove('photo');
+		view.classList.remove('photo', 'single');
+		group = [];
 		view.classList.toggle('tall', !!pic.naturalWidth && +pic.getAttribute('height') > +pic.getAttribute('width'));
 	}
 
@@ -171,29 +175,59 @@
 		});
 	}
 
+	/* One photo from a group. The frame gets its final size at once, so nothing jumps when the sharp file arrives */
+	function fillPhoto(src) {
+		var button = group[at];
+		var from = $('img', button);
+		var pic = new Image();
+		var w = +from.getAttribute('width'), h = +from.getAttribute('height');
+		pic.src = src || from.currentSrc || from.src;
+		pic.alt = from.alt;
+		pic.style.setProperty('--w', w);
+		pic.style.setProperty('--h', h);
+		frame.replaceChildren(pic);
+		if (from.dataset.full) { swap(pic, from.dataset.full); }
+		$('#projectViewTitle').textContent = button.dataset.photo;
+		$('figcaption', view).textContent = group.length > 1 ? 'Photo ' + (at + 1) + ' of ' + group.length : '';
+		$('.pv_text', view).replaceChildren();
+		view.classList.add('photo');
+		view.classList.toggle('single', group.length < 2);
+		view.classList.remove('tall');
+		var thumbs = $('.pv_thumbs', view);
+		thumbs.replaceChildren();
+		if (group.length < 2) { return; }
+		group.forEach(function (g, i) {
+			var b = document.createElement('button');
+			var im = $('img', g).cloneNode();
+			b.type = 'button';
+			b.className = i === at ? 'on' : '';
+			b.setAttribute('aria-label', 'Show photo: ' + g.dataset.photo);
+			if (i === at) { b.setAttribute('aria-current', 'true'); }
+			im.alt = '';
+			b.append(im);
+			b.addEventListener('click', function () { at = i; fillPhoto(); $$('button', thumbs)[i].focus(); });
+			thumbs.append(b);
+		});
+	}
+
 	function openPhoto(button) {
 		var from = $('img', button);
+		var set = button.closest('[data-group]');
+		group = set ? $$('[data-photo]', set) : [button];
+		at = group.indexOf(button);
 		origin = from;
 		current = null;
 		morph(from, function () { return frame.firstElementChild; }, function () {
-			var pic = from.cloneNode();
-			pic.removeAttribute('loading');
-			pic.removeAttribute('style');
-			pic.src = from.currentSrc || from.src;
-			pic.alt = from.alt;
-			frame.replaceChildren(pic);
-			$('.pv_thumbs', view).replaceChildren();
-			$('.pv_text', view).replaceChildren();
-			$('#projectViewTitle').textContent = button.dataset.photo;
-			$('figcaption', view).textContent = '';
-			view.classList.add('photo');
-			view.classList.remove('tall');
-			if (from.dataset.full) { swap(pic, from.dataset.full); }
+			fillPhoto(from.currentSrc);
 			show(view);
 		});
 	}
 
 	function step(by) {
+		if (!current) {
+			if (group.length > 1) { at = (at + by + group.length) % group.length; fillPhoto(); }
+			return;
+		}
 		var cards = $$('#projectsModal .project-card').filter(function (c) { return !c.hidden; });
 		var i = cards.findIndex(function (c) { return c.dataset.slug === current; });
 		var next = cards[(i + by + cards.length) % cards.length];
@@ -247,7 +281,7 @@
 	});
 
 	document.addEventListener('keydown', function (e) {
-		if (layers[layers.length - 1] === view && current && !e.altKey && !e.ctrlKey && !e.metaKey) {
+		if (layers[layers.length - 1] === view && !e.altKey && !e.ctrlKey && !e.metaKey) {
 			if (e.key === 'ArrowLeft') { step(-1); }
 			if (e.key === 'ArrowRight') { step(1); }
 		}

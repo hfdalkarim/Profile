@@ -36,6 +36,7 @@ The site uses the Ryker template by Marketify. There is no build step.
 | `js/site.js` | Project view and photo transition, stacking cards, magnetic buttons, text scramble, the project filter, and the check for a newer version of the page |
 | `video/1.mp4` | The biosignal animation inside the headline |
 | `img/portfolio/`, `img/projects/`, `img/about/` | Project photos and portraits. A name ending in `-800` is the smaller copy that phones load |
+| `img/experience/`, `img/certs/` | Photos of jobs and community work, and certificate scans. A name ending in `-s` is the thumbnail |
 | `Profile.pdf` | The CV behind the "Download CV" button |
 
 The bars under Services count how many of the 23 projects used each skill. Update them when the project list changes.
