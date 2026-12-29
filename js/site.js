@@ -1,3 +1,16 @@
+/* Browsers may keep a copy of the page for 10 minutes. If GitHub has a newer one, load it once. */
+(function () {
+	'use strict';
+	if (!window.fetch || !/^https?:$/.test(location.protocol)) { return; }
+	var page = location.pathname + location.search;
+	fetch(page, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+		var live = Date.parse(r.headers.get('Last-Modified'));
+		if (!r.ok || !live || live <= Date.parse(document.lastModified) || sessionStorage.getItem('loaded') === String(live)) { return; }
+		sessionStorage.setItem('loaded', String(live));
+		return fetch(page, { cache: 'reload' }).then(function () { location.reload(); });
+	}).catch(function () {});
+})();
+
 /* Pop-up lists (projects, publications, education, experience, certificates, skills) */
 (function () {
 	'use strict';
