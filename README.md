@@ -32,12 +32,28 @@ The site uses the Ryker template by Marketify. There is no build step.
 | File | Contents |
 |---|---|
 | `index.html` | All page content, including the pop-up lists |
-| `css/site.css` | Changes on top of the template (`css/style.css`, `css/colors.css`) |
-| `js/site.js` | Project view and photo transition, stacking cards, magnetic buttons, text scramble, the project filter, and the check for a newer version of the page |
+| `css/site.css` | Changes on top of the template (`css/style.css`, `css/colors.css`), and the colours of the light and dark modes |
+| `js/site.js` | Project view and photo transition, stacking cards, magnetic buttons, text scramble, the light and dark switch, the project filter, and the check for a newer version of the page |
 | `video/1.mp4` | The biosignal animation inside the headline |
 | `img/portfolio/`, `img/projects/`, `img/about/` | Project photos and portraits. A name ending in `-800` is the smaller copy that phones load |
-| `img/experience/`, `img/certs/` | Photos of jobs and community work, and certificate scans. A name ending in `-s` is the thumbnail |
+| `img/experience/`, `img/education/`, `img/certs/` | Photos of jobs, community work, and studies, and certificate scans. A name ending in `-s` is the thumbnail |
 | `Profile.pdf` | The CV behind the "Download CV" button |
+
+### Photos: only my own face stays visible
+
+Before a photo goes on the site, blur the face of everyone else in it: teammates, students, lecturers, patients, residents, and people in the background, also in profile or on a wall portrait.
+
+1. Blur the original file, strongly enough that it cannot be undone: shrink the face to a few pixels, enlarge it again, then add a Gaussian blur.
+2. Make every copy (`-s`, `-800`) from the blurred file, never from the original.
+3. Check the photo at full size before pushing. The repository is public, and git keeps every version that was ever pushed.
+
+On certificate scans, hide signatures, dates of birth, and ID numbers in the same way.
+
+### Colours
+
+The site opens in dark mode with a blue accent. The button beside the menu switches between dark and light, and the browser remembers the choice. The colours of each mode are at the top of `css/site.css`. To change the default mode, edit `data-theme` in the first lines of `index.html`. To change the default accent, edit `data-color`.
+
+### Notes
 
 The bars under Services count how many of the 23 projects used each skill. Update them when the project list changes.
 

@@ -1,6 +1,7 @@
 /* Behaviour added on top of the Ryker template:
    1. newest version check     2. dialogs and project view (shared element transition)
-   3. text scramble            4. magnetic buttons            5. stacking cards */
+   3. text scramble            4. magnetic buttons            5. stacking cards
+   6. light and dark */
 (function () {
 	'use strict';
 
@@ -454,6 +455,48 @@
 		window.addEventListener('resize', measure);
 		window.addEventListener('load', measure);
 		measure();
+	})();
+
+	/* 6. Light and dark. Dark is the default; a choice is remembered in this browser */
+	(function () {
+		var buttons = $$('.theme_btn');
+		var bar = $('meta[name="theme-color"]');
+		var now = root.dataset.theme === 'light' ? 'light' : 'dark';   // the mode asked for last, even mid-crossfade
+		function set(theme) {
+			root.dataset.theme = theme;
+			bar.content = getComputedStyle(root).getPropertyValue('--bg-alt').trim();
+			buttons.forEach(function (b) { b.setAttribute('aria-label', 'Switch to ' + (theme === 'dark' ? 'light' : 'dark') + ' mode'); });
+		}
+		/* Everything crossfades together, instead of each element at its own speed */
+		function change(theme) {
+			var done = function () { root.classList.remove('theming'); };
+			now = theme;
+			if (running) { running.skipTransition(); }
+			root.classList.add('theming');
+			if (!document.startViewTransition || calm.matches) { set(theme); requestAnimationFrame(function () { requestAnimationFrame(done); }); return; }
+			var t = running = document.startViewTransition(function () { set(theme); });
+			t.ready.catch(function () {});
+			t.finished.catch(function () {}).then(function () { if (running === t) { running = null; done(); } });
+		}
+		buttons.forEach(function (b) {
+			b.addEventListener('click', function () {
+				var next = now === 'light' ? 'dark' : 'light';
+				try { localStorage.setItem('theme', next); } catch (e) {}
+				change(next);
+			});
+		});
+		/* During the crossfade the browser sends clicks to <html>. Pass them on, so a quick second click still counts */
+		root.addEventListener('click', function (e) {
+			if (e.target !== root || !root.classList.contains('theming')) { return; }
+			buttons.some(function (b) {
+				var r = b.getBoundingClientRect();
+				var hit = r.width && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+				if (hit) { b.click(); }
+				return hit;
+			});
+		});
+		window.addEventListener('storage', function (e) { if (e.key === 'theme') { change(e.newValue === 'light' ? 'light' : 'dark'); } });
+		set(now);
 	})();
 
 	/* The headline video rests while it is off screen */
