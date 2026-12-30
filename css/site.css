@@ -516,8 +516,8 @@ svg{fill:currentColor}
 .js .deck:not(.open):not(.pile) .deck_card:nth-child(n+2){margin-left:-62px;z-index:2}
 .js .deck:not(.open):not(.pile) .deck_card:nth-child(3){z-index:1}
 @media (hover:hover) and (pointer:fine){
-	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(2){translate:16px 0}
-	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(3){translate:32px 0}
+	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(2){translate:6px 0}
+	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(3){translate:12px 0}
 }
 
 /* Closed, in the side column: one large photo on a loose pile */
