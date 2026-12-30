@@ -2,7 +2,7 @@
    1. newest version check     2. dialogs and project view (shared element transition)
    3. text scramble            4. magnetic buttons            5. stacking cards
    6. light and dark             7. photo wall on the opening screen
-   8. opening animation         9. photo decks */
+   8. opening animation         9. photo decks               10. smooth wheel, circuit traces, clock and year, contact boxes */
 (function () {
 	'use strict';
 
@@ -512,8 +512,8 @@
 		}).observe(v);
 	})();
 
-	/* The two buttons on the opening screen glide to their section, like the menu does */
-	$$('.hero_links a').forEach(function (a) {
+	/* The buttons on the opening screen and the links in the footer glide to their section, like the menu does */
+	$$('.hero_links a, .foot_nav a[href^="#"], .to_top').forEach(function (a) {
 		a.addEventListener('click', function (e) {
 			e.preventDefault();
 			$(a.getAttribute('href')).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
@@ -682,7 +682,7 @@
 					{ transform: 'none' }
 				], 120 + far * 260, 1050);
 			});
-			[['.hero_name', 420], ['.ryker_tm_hero .job', 490], ['.ryker_tm_hero .desc', 580], ['.hero_links', 660]].forEach(function (t) {
+			[['.hero_name', 420], ['.ryker_tm_hero .job', 490], ['.ryker_tm_hero .desc', 560], ['.now', 620], ['.hero_links', 680]].forEach(function (t) {
 				play($(t[0]), [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], t[1], 620);
 			});
 			$$('.bar_end').forEach(function (b) { play(b, [{ opacity: 0 }, { opacity: 1 }], 500, 400, 'ease'); });
@@ -916,4 +916,55 @@
 			}
 		});
 	})();
+
+	/* 10. A mouse wheel moves the page in steps; Lenis turns them into one glide. Fingers and keys keep the scrolling of the device */
+	(function () {
+		if (!window.Lenis || !mouse.matches || calm.matches) { return; }
+		var lenis = new window.Lenis({ lerp: 0.14, wheelMultiplier: 1, autoRaf: true, prevent: function (n) { return !!(n.closest && n.closest('dialog')); } });
+		new MutationObserver(function () { if (root.classList.contains('locked')) { lenis.stop(); } else { lenis.start(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+	})();
+
+	/* The traces route themselves the first time they are seen. The heartbeat in the footer runs only while it is on screen */
+	(function () {
+		var ecg = $('.ecg'), all = $$('.pcb');
+		if (!('IntersectionObserver' in window)) { all.forEach(function (p) { p.classList.add('live'); }); return; }
+		var see = new IntersectionObserver(function (list) {
+			list.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('live'); see.unobserve(e.target); } });
+		}, { rootMargin: '0px 0px -14% 0px' });
+		all.forEach(function (p) { see.observe(p); });
+		new IntersectionObserver(function (l) { ecg.classList.toggle('live', l[0].isIntersecting); }).observe(ecg);
+	})();
+
+	/* The time and the year where I am. The year in the footer follows the calendar, also in a page that stays open on 31 December */
+	(function () {
+		var clock = $('.clock'), year = $('.this_year');
+		var part = function (o) { o.timeZone = 'Asia/Jakarta'; return new Intl.DateTimeFormat('en-GB', o).format(new Date()); };
+		(function tick() {
+			try {
+				clock.textContent = part({ hour: '2-digit', minute: '2-digit' }) + ' (GMT+7)';
+				year.textContent = Math.max(2026, parseInt(part({ year: 'numeric' }), 10));
+			} catch (e) { return; }
+			setTimeout(tick, 60100 - Date.now() % 60000);
+		})();
+	})();
+
+	/* Contact boxes */
+	document.addEventListener('click', function (e) {
+		var b = e.target.closest('.copy');
+		if (!b) { return; }
+		var label = b.label = b.label || b.innerHTML;
+		var say = function (t) { b.textContent = t; clearTimeout(b.wait); b.wait = setTimeout(function () { b.innerHTML = label; }, 2200); };
+		if (!navigator.clipboard) { say('Press the box instead'); return; }
+		navigator.clipboard.writeText(b.dataset.copy).then(function () { say('Copied'); }, function () { say('Could not copy'); });
+	});
+	if (mouse.matches) {
+		$$('.tile:not(.main):not(.here), .ryker_tm_services .right .list_inner').forEach(function (t) {
+			t.classList.add('spot');
+			t.addEventListener('pointermove', function (e) {
+				var r = t.getBoundingClientRect();
+				t.style.setProperty('--mx', e.clientX - r.left + 'px');
+				t.style.setProperty('--my', e.clientY - r.top + 'px');
+			}, { passive: true });
+		});
+	}
 })();
