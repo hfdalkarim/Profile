@@ -84,6 +84,8 @@ html.theming *:not(.theme_btn svg){transition:none !important}
 
 /* Hero */
 .ryker_tm_hero .job{mix-blend-mode:multiply}
+/* Slightly shorter than the headline box, or a hairline of video shows above it on screens scaled to 110, 125 or 150% */
+.ryker_tm_hero video{top:2px;height:calc(100% - 4px)}
 .ryker_tm_hero .job h1{background-color:#fff;mix-blend-mode:screen;position:relative;z-index:5;font-size:72px;font-weight:900;line-height:1.3;color:#000}
 .ryker_tm_hero .desc p{line-height:1.8}
 :root[data-theme="dark"] .ryker_tm_hero .job{mix-blend-mode:screen}

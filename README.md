@@ -59,7 +59,7 @@ The bars under Services count how many of the 23 projects used each skill. Updat
 
 Each project has its own link, for example `#project/pantau`. The last part is the `data-slug` of its card in `index.html`.
 
-After changing `css/site.css`, `js/site.js`, `js/init.js`, `js/plugins.js`, or `Profile.pdf`, change the `?v=` number after its name in `index.html`, so that browsers load the new file.
+After changing `css/site.css`, `js/site.js`, `js/init.js`, `js/plugins.js`, `video/1.mp4`, or `Profile.pdf`, change the `?v=` number after its name in `index.html`, so that browsers load the new file.
 
 Every push to `main` deploys to GitHub Pages through `.github/workflows/static.yml`.
 
