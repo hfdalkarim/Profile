@@ -256,7 +256,11 @@
 	document.addEventListener('click', function (e) {
 		var t = e.target;
 		var el;
-		if ((el = t.closest('.deck_more, .deck:not(.open) .deck_card'))) {
+		if ((el = t.closest('.deck:not(.open) .deck_card'))) {
+			/* A card that peeks out comes to the top. The top card opens the whole deck */
+			var behind = +el.dataset.pos;
+			if (behind > 0) { el.closest('.deck').turn(behind); } else if (behind === 0) { spread(el.closest('.deck')); }
+		} else if ((el = t.closest('.deck_more'))) {
 			spread(el.closest('.deck'));
 		} else if ((el = t.closest('.deck')) && performance.now() - el.opened < 450) {
 			return;      // the second half of a double click, on a photo that is still moving
@@ -687,8 +691,9 @@
 		});
 	})();
 
-	/* 9. Photo decks: closed, a deck shows three photos. Open, all of them slide from the deck to their place in a grid.
-	      In a closed deck only the button below it takes the focus; the photos join in when it is open */
+	/* 9. Photo decks. Closed, a deck is a hand of cards: swipe left for the next photo, right for the one before.
+	      Open, all photos slide from the hand to their place in a grid.
+	      In a closed deck only the button takes the focus (arrow keys turn the cards); the photos join in when it is open */
 	function label(deck) {
 		var open = deck.classList.contains('open');
 		$('.deck_more', deck).setAttribute('aria-expanded', open);
@@ -697,12 +702,12 @@
 	function spread(deck) {
 		var box = $('.deck_cards', deck), cards = $$('.deck_card', deck);
 		var place = function (c) {
-			var turn = c.style.rotate, move = c.style.translate;
 			c.style.transition = 'none'; c.style.rotate = c.style.translate = 'none';
 			var r = c.getBoundingClientRect();
-			c.style.rotate = turn; c.style.translate = move;
+			c.style.rotate = c.style.translate = '';
 			return r;
 		};
+		deck.settle();
 		cards.concat(box).forEach(function (c) { c.getAnimations().forEach(function (a) { a.cancel(); }); });
 		var tilt = cards.map(function (c) { var g = getComputedStyle(c); return { rotate: g.rotate, translate: g.translate }; });
 		var before = cards.map(place), tall = box.offsetHeight;
@@ -722,26 +727,193 @@
 		cards.forEach(function (c) { c.style.transition = ''; });
 		if (!open && deck.getBoundingClientRect().top < 70) { deck.scrollIntoView({ block: 'center', behavior: 'instant' }); }
 		if (calm.matches || !box.animate) { return; }
-		var last = before.reduce(function (n, r, i) { return r.width ? i : n; }, 0);
+		var hand = function (c) { return +(c.dataset.pos || 9); };           // place in the closed hand
+		var last = cards.reduce(function (n, c, i) { return hand(c) < 3 && hand(c) > hand(cards[n]) ? i : n; }, cards.findIndex(function (c) { return hand(c) === 0; }));
 		var time = open ? 460 : 300, ease = 'cubic-bezier(.23,1,.32,1)';
 		box.animate([{ height: tall + 'px' }, { height: high + 'px' }], { duration: time, easing: ease });
 		if (open) { $$('.t', deck).forEach(function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 380, duration: 200, fill: 'backwards' }); }); }
 		cards.forEach(function (c, i) {
-			var b = before[i].width ? before[i] : before[last], a = after[i], hid = !before[i].width;
-			if (!a.width) { return; }
+			var hid = open && hand(c) > 2, b = hid ? before[last] : before[i], a = after[i];
+			if (!a.width || (!open && hand(c) > 2)) { return; }
 			var from = tilt[hid ? last : i], now = getComputedStyle(c);
 			c.animate([
-				{ transformOrigin: '0 0', transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + b.width / a.width + ',' + b.height / a.height + ')', rotate: from.rotate, translate: from.translate, opacity: hid ? 0 : 1, zIndex: 20 - i },
+				{ transformOrigin: '0 0', transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + b.width / a.width + ',' + b.height / a.height + ')', rotate: from.rotate, translate: from.translate, opacity: hid ? 0 : 1, zIndex: 20 - hand(c) },
 				{ opacity: 1, offset: 0.35 },
-				{ transformOrigin: '0 0', transform: 'none', rotate: now.rotate, translate: now.translate, opacity: 1, zIndex: 20 - i }
+				{ transformOrigin: '0 0', transform: 'none', rotate: now.rotate, translate: now.translate, opacity: 1, zIndex: 20 - hand(c) }
 			], { duration: time, delay: open ? Math.min(i, 8) * 22 : 0, easing: ease, fill: 'backwards' });
 		});
 	}
+
+	/* Follows a sideways drag on `el`. `on.start` may refuse it. A vertical move is left to the page */
+	function swipe(el, on) {
+		var d = null, moved = false;
+		el.addEventListener('pointerdown', function (e) {
+			moved = false;
+			if (e.button || !e.isPrimary || !on.start(e)) { return; }
+			d = { id: e.pointerId, x: e.clientX, y: e.clientY, last: e.clientX, t: e.timeStamp, v: 0, on: false };
+		});
+		el.addEventListener('pointermove', function (e) {
+			if (!d || e.pointerId !== d.id) { return; }
+			var dx = e.clientX - d.x, dy = e.clientY - d.y;
+			if (!d.on) {
+				if (Math.abs(dx) < 7 && Math.abs(dy) < 7) { return; }
+				if (Math.abs(dy) > Math.abs(dx)) { d = null; return; }
+				d.on = moved = true;
+				d.x += dx > 0 ? 7 : -7;
+				dx = e.clientX - d.x;
+				el.setPointerCapture(e.pointerId);
+				if (on.grab) { on.grab(); }
+			}
+			d.v = d.v * 0.5 + (e.clientX - d.last) / Math.max(1, e.timeStamp - d.t) * 0.5;
+			d.last = e.clientX;
+			d.t = e.timeStamp;
+			on.move(dx);
+		});
+		function end(e) {
+			if (!d || e.pointerId !== d.id) { return; }
+			var was = d;
+			d = null;
+			if (!was.on) { return; }
+			var dx = e.type === 'pointercancel' ? 0 : was.last - was.x, v = e.timeStamp - was.t > 90 ? 0 : was.v;
+			/* Far enough, or a quick flick in the same direction */
+			on.end(Math.abs(dx) > el.offsetWidth * 0.24 || (Math.abs(v) > 0.3 && v * dx > 0 && Math.abs(dx) > 14) ? (dx < 0 ? 1 : -1) : 0, dx);
+		}
+		el.addEventListener('pointerup', end);
+		el.addEventListener('pointercancel', end);
+		/* A swipe is not a tap */
+		el.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); e.preventDefault(); } }, true);
+		el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+	}
+
 	$$('.deck').forEach(function (deck) {
-		label(deck);
-		/* The other photos are loaded as soon as someone is about to open the deck */
+		var box = $('.deck_cards', deck), cards = $$('.deck_card', deck), n = cards.length, top = 0, timer = 0;
 		var load = function () { $$('img', deck).forEach(function (i) { i.loading = 'eager'; }); };
+		cards.forEach(function (c, i) { c.dataset.nr = i + 1 + '/' + n; });
+		function free(c) { c.style.translate = c.style.rotate = c.style.opacity = ''; }
+		/* Every card back in its place, without the ones that are still flying out */
+		function seat(flying) {
+			cards.forEach(function (c, i) {
+				var k = (i - top + n) % n;
+				if (flying && flying.indexOf(c) >= 0) { return; }
+				if (k < 4) { c.dataset.pos = k; } else { c.removeAttribute('data-pos'); }
+			});
+		}
+		function still(list, change) {
+			list.forEach(function (c) { c.classList.add('still'); });
+			change();
+			void box.offsetWidth;
+			list.forEach(function (c) { c.classList.remove('still'); });
+		}
+		deck.settle = function () {
+			if (!timer) { return; }
+			clearTimeout(timer);
+			timer = 0;
+			var out = $$('[data-pos^="out"]', box);
+			still(out, function () { seat(); });
+			if (!calm.matches) { out.forEach(function (c) { if (c.dataset.pos < 3) { c.animate([{ opacity: 0 }, { opacity: 1 }], 180); } }); }
+		};
+		/* by > 0: that many cards leave to the left (or right, for a pair of photos). by < 0: the last card comes back on top */
+		deck.turn = function (by, right) {
+			deck.settle();
+			load();
+			if (by > 0) {
+				var out = [];
+				for (var i = 0; i < by; i++) { out.push(cards[(top + i) % n]); }
+				top = (top + by) % n;
+				out.forEach(function (c) { free(c); c.dataset.pos = right ? 'outr' : 'out'; });
+				seat(out);
+				timer = setTimeout(deck.settle, calm.matches ? 0 : 300);
+			} else {
+				var back = cards[(top - 1 + n) % n];
+				if (back.dataset.pos !== 'in') { still([back], function () { back.dataset.pos = 'in'; }); }
+				free(back);
+				top = (top - 1 + n) % n;
+				seat();
+			}
+			box.style.setProperty('--p', 0);
+		};
+		swipe(box, {
+			start: function () { return !deck.classList.contains('open'); },
+			grab: function () { deck.settle(); load(); box.classList.add('drag'); },
+			move: function (dx) {
+				var w = cards[top].offsetWidth, first = cards[top], back = cards[(top - 1 + n) % n], p;
+				if (dx <= 0 || n === 2) {
+					if (n > 2 && back.dataset.pos === 'in') { free(back); seat(); }
+					p = Math.min(1, Math.abs(dx) / (w * 0.75));
+					first.style.translate = dx + 'px 0';
+					first.style.rotate = dx / w * 7 + 'deg';
+				} else {
+					p = Math.min(1, dx / (w * 0.9));
+					free(first);
+					back.dataset.pos = 'in';
+					back.style.translate = (p - 1) * 104 + '% 0';
+					back.style.rotate = (p - 1) * 7 + 'deg';
+					back.style.opacity = Math.min(1, p * 2.2);
+					p = -p;
+				}
+				box.style.setProperty('--p', p.toFixed(3));
+			},
+			end: function (go, dx) {
+				box.classList.remove('drag');
+				if (go && (go > 0 || n === 2)) { deck.turn(1, dx > 0); return; }
+				if (go) { deck.turn(-1); return; }
+				/* Not far enough: everything glides back */
+				var back = cards[(top - 1 + n) % n];
+				free(cards[top]);
+				free(back);
+				box.style.setProperty('--p', 0);
+				if (back.dataset.pos === 'in') { setTimeout(function () { if (back.dataset.pos === 'in') { still([back], function () { seat(); }); } }, calm.matches ? 0 : 300); }
+			}
+		});
+		/* Two fingers sideways on a trackpad */
+		var roll = 0, rest = 0;
+		box.addEventListener('wheel', function (e) {
+			if (deck.classList.contains('open') || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) { return; }
+			e.preventDefault();
+			if (e.timeStamp < rest) { return; }
+			roll += e.deltaX;
+			if (Math.abs(roll) > 40) { deck.turn(roll > 0 ? 1 : -1); roll = 0; rest = e.timeStamp + 420; }
+		}, { passive: false });
+		$('.deck_more', deck).addEventListener('keydown', function (e) {
+			if (deck.classList.contains('open') || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) { return; }
+			e.preventDefault();
+			deck.turn(e.key === 'ArrowRight' ? 1 : -1);
+		});
+		label(deck);
+		/* The other photos are loaded as soon as someone reaches for the deck */
 		deck.addEventListener('pointerenter', load, { once: true });
 		deck.addEventListener('focusin', load, { once: true });
 	});
+
+	/* On a touch screen the first deck in view gives a small nudge, once, to show that it can be swiped */
+	if ('IntersectionObserver' in window && window.matchMedia('(pointer: coarse)').matches && !calm.matches) {
+		var nudge = new IntersectionObserver(function (list) {
+			var hit = list.filter(function (e) { return e.isIntersecting; })[0];
+			if (!hit) { return; }
+			nudge.disconnect();
+			setTimeout(function () {
+				var c = $('[data-pos="0"]', hit.target);
+				if (!c || hit.target.classList.contains('open') || $('.drag', hit.target)) { return; }
+				c.animate([{ transform: 'none' }, { transform: 'translateX(-34px) rotate(-3deg)', offset: 0.4 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.77,0,.175,1)' });
+			}, 450);
+		}, { threshold: 0.95 });
+		$$('.ryker_tm_section .deck').forEach(function (d) { nudge.observe(d); });
+	}
+
+	/* The photo view: swipe to the next or the previous photo */
+	(function () {
+		var pic = function () { return frame.firstElementChild; };
+		var many = function () { return current ? true : group.length > 1; };
+		swipe(frame, {
+			start: function (e) { return many() && e.pointerType !== 'mouse' && !(window.visualViewport && visualViewport.scale > 1.05); },
+			move: function (dx) { pic().style.translate = dx + 'px 0'; pic().style.opacity = Math.max(0.35, 1 - Math.abs(dx) / frame.offsetWidth); },
+			end: function (go, dx) {
+				var p = pic(), w = frame.offsetWidth;
+				p.style.translate = p.style.opacity = '';
+				if (!go) { if (!calm.matches) { p.animate([{ translate: dx + 'px 0' }, { translate: '0 0' }], { duration: 260, easing: 'cubic-bezier(.23,1,.32,1)' }); } return; }
+				step(go);
+				if (!calm.matches) { pic().animate([{ translate: go * w * 0.5 + 'px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.23,1,.32,1)' }); }
+			}
+		});
+	})();
 })();

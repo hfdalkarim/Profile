@@ -118,7 +118,7 @@ html.theming *:not(.theme_btn svg){transition:none !important}
 .ryker_tm_portfolio .portfolio_list ul li .image{display:block;aspect-ratio:1;overflow:hidden;border-radius:12px;background:var(--fill)}
 .ryker_tm_portfolio .portfolio_list ul li .image img{display:block;width:100%;height:100%;object-fit:cover;opacity:1;transition:scale .5s var(--ease-out)}
 .ryker_tm_portfolio .portfolio_list .overlay{border-radius:12px;opacity:1;visibility:visible;background:linear-gradient(to top,rgba(0,0,0,.78),rgba(0,0,0,.12) 48%,rgba(0,0,0,0) 65%)}
-.ryker_tm_portfolio .portfolio_list .details{right:24px;bottom:20px;left:24px;opacity:1;visibility:visible}
+.ryker_tm_portfolio .portfolio_list .details{z-index:20;right:24px;bottom:20px;left:24px;opacity:1;visibility:visible}
 .portfolio_list .details .t{display:block;font:600 18px/1.35 "Poppins";letter-spacing:0}
 .portfolio_list .details .k{display:block;font-size:14px;line-height:1.6;opacity:.85}
 .ryker_tm_portfolio .portfolio_list ul li .list_inner:hover{animation:none}
@@ -428,6 +428,7 @@ svg{fill:currentColor}
 	.ryker_tm_portfolio .portfolio_list ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 	.ryker_tm_portfolio .portfolio_list .details{right:14px;bottom:12px;left:14px}
 	.portfolio_list .details .t{font-size:15px}
+	.ryker_tm_portfolio .portfolio_list .overlay{background:linear-gradient(to top,rgba(0,0,0,.88),rgba(0,0,0,.62) 42%,rgba(0,0,0,0) 86%)}
 	.portfolio_list .details .k{font-size:13px}
 	.modal{padding:0}
 	.modal-content,.project_view .modal-content,.project_view.photo .modal-content{border-radius:0;min-height:100%;max-width:none;width:100%}
@@ -487,7 +488,7 @@ svg{fill:currentColor}
 .has_list{--under:var(--bg-alt)}
 .modal{--under:var(--sheet)}
 .deck{margin-top:18px}
-.deck_card{position:relative;display:block;padding:0;border:0;border-radius:12px;background:var(--fill);font:inherit;text-align:left;cursor:zoom-in;transition:translate .28s var(--ease-out),rotate .28s var(--ease-out),scale .14s var(--ease-out)}
+.deck_card{position:relative;display:block;padding:0;border:0;border-radius:12px;background:var(--fill);font:inherit;text-align:left;cursor:zoom-in;transition:scale .14s var(--ease-out)}
 .deck_card img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
 .deck_card .t{display:none}
 .deck_card:active{scale:.98}
@@ -506,33 +507,45 @@ svg{fill:currentColor}
 .deck.named .deck_card img{height:auto;aspect-ratio:7/5;border-radius:12px;background:var(--fill)}
 .deck.named.open .t,html:not(.js) .deck.named .t{display:block;margin-top:9px;font:500 14px/1.4 "Poppins";color:var(--strong);text-wrap:balance}
 
-/* Closed, beside a text: three photos side by side, each tucked under the one before it */
-.js .deck:not(.open) .deck_card{cursor:pointer;box-shadow:0 0 0 5px var(--under)}
-.js .deck:not(.open) .deck_card:nth-child(n+4){display:none}
+/* Closed: a hand of cards. One card is on top and two more peek out behind it. A swipe to the left brings the next card, a swipe to
+   the right the one before. --k is the place of a card in the hand, --p how far the swipe has come, --q the two together */
+.js .deck:not(.open) .deck_cards{display:block;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;--p:0}
+.js .deck:not(.open) .deck_card{display:none;position:absolute;left:0;top:0;width:var(--w);height:var(--h);aspect-ratio:auto;cursor:pointer;box-shadow:0 0 0 5px var(--under);--k:2;--q:min(var(--k) - var(--p),2);transition:translate .32s var(--ease-out),rotate .32s var(--ease-out),opacity .2s ease,scale .14s var(--ease-out)}
+.js .deck:not(.open) .deck_card[data-pos]{display:block}
+.js .deck:not(.open) [data-pos="0"]{--k:0;z-index:6}
+.js .deck:not(.open) [data-pos="1"]{--k:1;z-index:5}
+.js .deck:not(.open) [data-pos="2"]{--k:2;z-index:4}
+.js .deck:not(.open) [data-pos="3"]{--k:3;z-index:3;opacity:var(--p)}
+.js .deck:not(.open) .drag .deck_card,.js .deck:not(.open) .deck_card.still{transition:none}
+.js .deck:not(.open) .drag .deck_card{cursor:grabbing;scale:none}
+.deck_card img{-webkit-user-drag:none}
+/* The number on the top card */
+.js .deck:not(.open) .deck_card::after{content:attr(data-nr);position:absolute;left:8px;bottom:8px;padding:0 8px;border-radius:11px;background:rgba(8,14,26,.72);color:#fff;font:600 12px/22px "Poppins";opacity:0;transition:opacity .2s ease}
+.js .deck:not(.open) :is([data-pos="0"],[data-pos^="out"],[data-pos="in"])::after{opacity:1}
+
+/* Beside a text */
+.deck{--w:138px;--h:104px;--peek:76px}
 .js .deck:not(.open):not(.pile){display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
 .js .deck:not(.open):not(.pile) .deck_more{margin:0}
-.js .deck:not(.open):not(.pile) .deck_cards{display:flex;gap:0}
-.js .deck:not(.open):not(.pile) .deck_card{flex:none;width:138px;height:104px;aspect-ratio:auto;z-index:3}
-.js .deck:not(.open):not(.pile) .deck_card:nth-child(n+2){margin-left:-62px;z-index:2}
-.js .deck:not(.open):not(.pile) .deck_card:nth-child(3){z-index:1}
-@media (hover:hover) and (pointer:fine){
-	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(2){translate:6px 0}
-	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(3){translate:12px 0}
-}
+.js .deck:not(.open):not(.pile) .deck_cards{width:calc(var(--w) + var(--peek) * var(--more,2));height:var(--h)}
+.js .deck:not(.open):not(.pile) .deck_card{translate:calc(var(--q) * var(--peek)) 0}
 
-/* Closed, in the side column: one large photo on a loose pile */
-.deck.pile{display:flow-root;margin-top:14px}
-.js .deck.pile:not(.open) .deck_cards{display:block;position:relative;aspect-ratio:4/3;margin:26px 22px 8px 0}
-.js .deck.pile:not(.open) .deck_card{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:16px;z-index:3}
-.js .deck.pile:not(.open) .deck_card img{height:100%;aspect-ratio:auto;border-radius:inherit}
-.js .deck.pile:not(.open) .deck_card:nth-child(2){z-index:2;translate:9px -9px;rotate:2.4deg}
-.js .deck.pile:not(.open) .deck_card:nth-child(3){z-index:1;translate:17px -17px;rotate:4.8deg}
-.js .deck.pile:not(.open) .deck_card:nth-child(n+2) img{opacity:.62}
-@media (hover:hover) and (pointer:fine){
-	.js .deck.pile:not(.open):hover .deck_card:nth-child(2){translate:14px -15px;rotate:3.6deg}
-	.js .deck.pile:not(.open):hover .deck_card:nth-child(3){translate:26px -26px;rotate:7deg}
-}
+/* In the side column: one large card on a loose pile */
+.deck.pile{display:flow-root;margin-top:14px;--w:100%;--h:100%}
+.js .deck.pile:not(.open) .deck_cards{aspect-ratio:4/3;margin:26px 22px 8px 0}
+.js .deck.pile:not(.open) .deck_card{border-radius:16px;translate:calc(var(--q) * 8.5px) calc(var(--q) * -8.5px);rotate:calc(var(--q) * 2.4deg)}
+.js .deck.pile:not(.open) .deck_card img{height:100%;aspect-ratio:auto;border-radius:inherit;opacity:calc(1 - min(var(--q),1) * .38);transition:opacity .3s ease}
+.js .deck.pile:not(.open) .deck_card::after{left:12px;bottom:12px;padding:0 11px;border-radius:14px;font-size:14px;line-height:28px}
+
+/* A card on its way out of the hand, or on its way back in */
+.js .deck:not(.open) .deck_card:is([data-pos="out"],[data-pos="in"]){--k:0;z-index:7;translate:-104% 0;rotate:-7deg;opacity:0}
+.js .deck:not(.open) .deck_card[data-pos="outr"]{--k:0;z-index:7;translate:104% 0;rotate:7deg;opacity:0}
+.js .deck.pile:not(.open) .deck_card:is([data-pos^="out"],[data-pos="in"]) img{opacity:1}
 .deck_name{margin:18px 0 26px;font:600 16px/1.5 "Poppins";color:var(--ink)}
+
+/* The photo view can be swiped too */
+.pv_frame{touch-action:pan-y pinch-zoom}
+.modal-body{overflow-x:hidden}
 
 /* On a wide screen the side column stays in view next to a long list */
 @media (min-width:1041px) and (min-height:640px){.has_list .side:has(.pile){position:sticky;top:104px;align-self:flex-start}}
@@ -571,9 +584,9 @@ svg{fill:currentColor}
 	.deck.pile.open .deck_cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px}
 }
 @media (max-width:699px){
+	/* Large enough for a thumb */
+	.deck:not(.pile){--w:clamp(130px,40vw,168px);--h:calc(var(--w) * .78);--peek:clamp(22px,8vw,34px)}
 	.js .deck:not(.open):not(.pile){column-gap:15px}
-	.js .deck:not(.open):not(.pile) .deck_card{width:102px;height:84px}
-	.js .deck:not(.open):not(.pile) .deck_card:nth-child(n+2){margin-left:-49px}
 	.deck_cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 }
 

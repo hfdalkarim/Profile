@@ -59,7 +59,7 @@ To change the photos in the wall, edit the `frame` elements inside `hero_wall` i
 
 ### Photo decks
 
-A `deck` shows three photos and spreads out into a gallery when it is opened. To add a photo, copy a `deck_card` button in `index.html` and change the count in the `deck_more` button below it. The first card is the cover. A deck with the class `pile` is the large one in the side column. Without JavaScript every photo is visible.
+A `deck` is a hand of cards. A swipe to the left brings the next photo, a swipe to the right the one before; a mouse drag, a trackpad, and the arrow keys on its button do the same. A tap on the top card or on the button spreads all photos out into a gallery. To add a photo, copy a `deck_card` button in `index.html` without its `data-pos`, and change the count in the `deck_more` button below it. The page numbers the cards itself. The first card is the cover. A deck with the class `pile` is the large one in the side column. Without JavaScript every photo is visible.
 
 ### Colours
 
