@@ -258,6 +258,8 @@
 		var el;
 		if ((el = t.closest('.deck_more, .deck:not(.open) .deck_card'))) {
 			spread(el.closest('.deck'));
+		} else if ((el = t.closest('.deck')) && performance.now() - el.opened < 450) {
+			return;      // the second half of a double click, on a photo that is still moving
 		} else if ((el = t.closest('[data-project]'))) {
 			var card = el.closest('.project-card');
 			var stack = el.closest('.stack_card');
@@ -705,6 +707,7 @@
 		var tilt = cards.map(function (c) { var g = getComputedStyle(c); return { rotate: g.rotate, translate: g.translate }; });
 		var before = cards.map(place), tall = box.offsetHeight;
 		var open = deck.classList.toggle('open');
+		deck.opened = open ? performance.now() : 0;
 		/* An open pile can be taller than the screen, so its column lets go where it is and scrolls with the page */
 		var side = deck.closest('.side');
 		if (side) {
