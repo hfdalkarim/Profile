@@ -2,7 +2,7 @@
    1. newest version check     2. dialogs and project view (shared element transition)
    3. text scramble            4. magnetic buttons            5. stacking cards
    6. light and dark             7. photo wall on the opening screen
-   8. opening animation */
+   8. opening animation         9. photo decks */
 (function () {
 	'use strict';
 
@@ -256,7 +256,9 @@
 	document.addEventListener('click', function (e) {
 		var t = e.target;
 		var el;
-		if ((el = t.closest('[data-project]'))) {
+		if ((el = t.closest('.deck_more, .deck:not(.open) .deck_card'))) {
+			spread(el.closest('.deck'));
+		} else if ((el = t.closest('[data-project]'))) {
 			var card = el.closest('.project-card');
 			var stack = el.closest('.stack_card');
 			openProject(el.dataset.project, card ? picture(card) : $('img', stack || el));
@@ -682,4 +684,61 @@
 			setTimeout(end, 1500);
 		});
 	})();
+
+	/* 9. Photo decks: closed, a deck shows three photos. Open, all of them slide from the deck to their place in a grid.
+	      In a closed deck only the button below it takes the focus; the photos join in when it is open */
+	function label(deck) {
+		var open = deck.classList.contains('open');
+		$('.deck_more', deck).setAttribute('aria-expanded', open);
+		$$('.deck_card', deck).forEach(function (c) { c.tabIndex = open ? 0 : -1; if (open) { c.removeAttribute('aria-hidden'); } else { c.setAttribute('aria-hidden', 'true'); } });
+	}
+	function spread(deck) {
+		var box = $('.deck_cards', deck), cards = $$('.deck_card', deck);
+		var place = function (c) {
+			var turn = c.style.rotate, move = c.style.translate;
+			c.style.transition = 'none'; c.style.rotate = c.style.translate = 'none';
+			var r = c.getBoundingClientRect();
+			c.style.rotate = turn; c.style.translate = move;
+			return r;
+		};
+		cards.concat(box).forEach(function (c) { c.getAnimations().forEach(function (a) { a.cancel(); }); });
+		var tilt = cards.map(function (c) { var g = getComputedStyle(c); return { rotate: g.rotate, translate: g.translate }; });
+		var before = cards.map(place), tall = box.offsetHeight;
+		var open = deck.classList.toggle('open');
+		/* An open pile can be taller than the screen, so its column lets go where it is and scrolls with the page */
+		var side = deck.closest('.side');
+		if (side) {
+			var held = side.getBoundingClientRect().top - side.parentElement.getBoundingClientRect().top - (parseFloat(getComputedStyle(side.parentElement).paddingTop) || 0);
+			side.style.position = open ? 'relative' : '';
+			side.style.top = open ? 'auto' : '';
+			side.style.marginTop = open && held > 1 ? held + 'px' : '';
+		}
+		label(deck);
+		var after = cards.map(place), high = box.offsetHeight;
+		void box.offsetWidth;
+		cards.forEach(function (c) { c.style.transition = ''; });
+		if (!open && deck.getBoundingClientRect().top < 70) { deck.scrollIntoView({ block: 'center', behavior: 'instant' }); }
+		if (calm.matches || !box.animate) { return; }
+		var last = before.reduce(function (n, r, i) { return r.width ? i : n; }, 0);
+		var time = open ? 460 : 300, ease = 'cubic-bezier(.23,1,.32,1)';
+		box.animate([{ height: tall + 'px' }, { height: high + 'px' }], { duration: time, easing: ease });
+		if (open) { $$('.t', deck).forEach(function (t) { t.animate([{ opacity: 0 }, { opacity: 1 }], { delay: 380, duration: 200, fill: 'backwards' }); }); }
+		cards.forEach(function (c, i) {
+			var b = before[i].width ? before[i] : before[last], a = after[i], hid = !before[i].width;
+			if (!a.width) { return; }
+			var from = tilt[hid ? last : i], now = getComputedStyle(c);
+			c.animate([
+				{ transformOrigin: '0 0', transform: 'translate(' + (b.left - a.left) + 'px,' + (b.top - a.top) + 'px) scale(' + b.width / a.width + ',' + b.height / a.height + ')', rotate: from.rotate, translate: from.translate, opacity: hid ? 0 : 1, zIndex: 20 - i },
+				{ opacity: 1, offset: 0.35 },
+				{ transformOrigin: '0 0', transform: 'none', rotate: now.rotate, translate: now.translate, opacity: 1, zIndex: 20 - i }
+			], { duration: time, delay: open ? Math.min(i, 8) * 22 : 0, easing: ease, fill: 'backwards' });
+		});
+	}
+	$$('.deck').forEach(function (deck) {
+		label(deck);
+		/* The other photos are loaded as soon as someone is about to open the deck */
+		var load = function () { $$('img', deck).forEach(function (i) { i.loading = 'eager'; }); };
+		deck.addEventListener('pointerenter', load, { once: true });
+		deck.addEventListener('focusin', load, { once: true });
+	});
 })();

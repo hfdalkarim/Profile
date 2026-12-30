@@ -161,34 +161,6 @@ html.theming *:not(.theme_btn svg){transition:none !important}
 .has_list .side .ryker_tm_title{float:none}
 .has_list .side + div{grid-column:2;grid-row:1}
 .has_list .more{grid-column:2;grid-row:2;padding-top:12px}
-.side_photos{position:relative;margin-top:34px}
-.side_photo{display:block;width:100%;padding:0;border:0;background:var(--fill);border-radius:12px;overflow:hidden;cursor:zoom-in;transition:scale .16s var(--ease-out)}
-.side_photo img{display:block;width:100%;height:auto;transition:scale .5s var(--ease-out)}
-.side_photo:active{scale:.985}
-.side_photo.second{position:absolute;right:-26px;bottom:-54px;width:46%;border-radius:10px;box-shadow:0 0 0 8px var(--bg-alt)}
-@media (hover:hover) and (pointer:fine){.side_photo:hover img{scale:1.03}}
-/* Photo wall beside the work experience */
-.side_photos.wall{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.wall .side_photo img{aspect-ratio:1;height:100%;object-fit:cover}
-.wall .side_photo.wide{grid-column:span 2}
-.wall .side_photo.wide img{aspect-ratio:16/10}
-@media (max-width:1040px){.wall .side_photo:nth-child(n+7){display:none}}
-/* A tall photo takes two rows and never sets their height */
-.wall{grid-auto-flow:dense}
-.wall .side_photo.tall{grid-row:span 2;position:relative}
-.wall .side_photo.tall img{position:absolute;inset:0;aspect-ratio:auto}
-/* Certificate scans across the full width */
-.cert_wall{list-style:none;margin:70px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:26px 18px}
-.cert_wall li{margin:0;min-width:0}
-.cert_tile{display:block;width:100%;padding:0;border:0;background:none;font:inherit;text-align:left;color:var(--text);cursor:zoom-in;transition:scale .16s var(--ease-out)}
-.cert_tile:active{scale:.98}
-.cert_tile .pic{display:block;aspect-ratio:7/5;border-radius:10px;overflow:hidden;background:var(--fill);box-shadow:0 0 0 1px var(--edge)}
-.cert_tile img{display:block;width:100%;height:100%;object-fit:cover;transition:scale .5s var(--ease-out)}
-.cert_tile .t{display:block;margin-top:12px;font:600 15px/1.4 "Poppins";color:var(--ink);text-wrap:balance}
-.cert_tile .o{display:block;margin-top:2px;font-size:14px;line-height:1.5}
-@media (hover:hover) and (pointer:fine){.cert_tile:hover img{scale:1.04}}
-@media (max-width:768px){.cert_wall{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px;margin-top:44px}.cert_tile .t{font-size:14px}.cert_tile .o{font-size:13px}}
-/* Small photos under a job, a course, a skill or a certificate */
 .strip{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .strip button{flex:0 1 auto;height:112px;padding:0;border:0;border-radius:10px;overflow:hidden;background:var(--fill);cursor:zoom-in;transition:scale .16s var(--ease-out)}
 .strip img{display:block;width:auto;height:100%;max-width:190px;object-fit:cover;transition:scale .5s var(--ease-out)}
@@ -213,9 +185,6 @@ html.theming *:not(.theme_btn svg){transition:none !important}
 .skills_category{margin-bottom:34px}
 .skills_category h3{font-size:19px;color:var(--ink);border-bottom:1px solid var(--line);padding-bottom:10px}
 .skills_list{gap:10px}
-.skills_category .strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
-.skills_category .strip button{height:auto;aspect-ratio:1}
-.skills_category .strip img{width:100%;max-width:none}
 .skill_item{background:var(--fill);padding:5px 17px;border-radius:20px;font-size:15px;color:var(--strong)}
 
 /* Contact */
@@ -437,17 +406,9 @@ svg{fill:currentColor}
 @media (min-width:700px) and (max-width:1040px){
 	.ryker_tm_portfolio .portfolio_list ul{gap:28px}
 	.has_list .side{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
-	.side_photos{margin:0}
-	.side_photo:not(.second,.wall *) img{aspect-ratio:4/3;object-fit:cover}
 	.ryker_tm_services .right ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;height:auto !important;margin:0}
 	.ryker_tm_services .right ul li{position:static !important;width:auto;margin:0 !important;padding:0;transform:none}
 	.ryker_tm_services .right ul li .list_inner{height:100%;padding:32px 26px}
-	.side_photo.second{right:-10px;bottom:-24px;width:42%}
-	.has_list .side:not(:has(.side_photos)){display:block}
-	.has_list .side:has(.wall){display:block}
-	.side_photos.wall{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:26px}
-	.wall .side_photo.wide{position:relative}
-	.wall .side_photo.wide img{position:absolute;inset:0;aspect-ratio:auto}
 	.ryker_tm_contact .short_info ul li{width:50%}
 }
 @media (max-width:1040px){
@@ -481,11 +442,7 @@ svg{fill:currentColor}
 	.pv_nav button{display:flex;align-items:center;gap:10px;width:auto;padding:0 18px;border-radius:24px;font:500 15px "Poppins"}
 	.pv_nav span{display:inline}
 	.project_view:not(.single) .modal-body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
-	.side_photos{margin-top:26px}
-	.side_photo:not(.second,.wall *) img{aspect-ratio:4/3;object-fit:cover}
 	.project_view.photo:not(.single) .pv_frame img{--room:calc(100svh - 330px)}
-	.side_photo.second{right:-8px;bottom:-26px;width:38%}
-	.has_list .side:has(.second){margin-bottom:62px}
 }
 @media (max-width:699px){
 	.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -522,6 +479,102 @@ svg{fill:currentColor}
 @media (prefers-reduced-motion:reduce){
 	*,*::before,*::after{animation:none !important;transition:none !important}
 	::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
+}
+
+/* ------------------------------------------------------------------
+   Photo decks: a few overlapping photos that spread out into a gallery
+   ------------------------------------------------------------------ */
+.has_list{--under:var(--bg-alt)}
+.modal{--under:var(--sheet)}
+.deck{margin-top:18px}
+.deck_card{position:relative;display:block;padding:0;border:0;border-radius:12px;background:var(--fill);font:inherit;text-align:left;cursor:zoom-in;transition:translate .28s var(--ease-out),rotate .28s var(--ease-out),scale .14s var(--ease-out)}
+.deck_card img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover}
+.deck_card .t{display:none}
+.deck_card:active{scale:.98}
+.deck_more{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:4px;padding:0;border:0;background:none;color:var(--accent);font:600 15px/1.2 "Poppins";white-space:nowrap;cursor:pointer}
+.deck_more svg{width:12px;height:12px;transition:rotate .28s var(--ease-out)}
+.deck_more .more_off,.deck.open .more_on{display:none}
+.deck.open .more_off{display:inline}
+.deck.open .deck_more svg{rotate:180deg}
+@media (hover:hover){.deck_more:hover{text-decoration:underline;text-underline-offset:4px}}
+
+/* Open: an even grid */
+.deck_cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start}
+.deck_card{aspect-ratio:1}
+.deck.pile .deck_cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.deck.named .deck_card{display:flex;flex-direction:column;align-self:start;width:100%;aspect-ratio:auto;background:none}
+.deck.named .deck_card img{height:auto;aspect-ratio:7/5;border-radius:12px;background:var(--fill)}
+.deck.named.open .t,html:not(.js) .deck.named .t{display:block;margin-top:9px;font:500 14px/1.4 "Poppins";color:var(--strong);text-wrap:balance}
+
+/* Closed, beside a text: three photos side by side, each tucked under the one before it */
+.js .deck:not(.open) .deck_card{cursor:pointer;box-shadow:0 0 0 5px var(--under)}
+.js .deck:not(.open) .deck_card:nth-child(n+4){display:none}
+.js .deck:not(.open):not(.pile){display:flex;flex-wrap:wrap;align-items:center;gap:4px 20px}
+.js .deck:not(.open):not(.pile) .deck_more{margin:0}
+.js .deck:not(.open):not(.pile) .deck_cards{display:flex;gap:0}
+.js .deck:not(.open):not(.pile) .deck_card{flex:none;width:138px;height:104px;aspect-ratio:auto;z-index:3}
+.js .deck:not(.open):not(.pile) .deck_card:nth-child(n+2){margin-left:-62px;z-index:2}
+.js .deck:not(.open):not(.pile) .deck_card:nth-child(3){z-index:1}
+@media (hover:hover) and (pointer:fine){
+	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(2){translate:16px 0}
+	.js .deck:not(.open):not(.pile):hover .deck_card:nth-child(3){translate:32px 0}
+}
+
+/* Closed, in the side column: one large photo on a loose pile */
+.deck.pile{display:flow-root;margin-top:14px}
+.js .deck.pile:not(.open) .deck_cards{display:block;position:relative;aspect-ratio:4/3;margin:26px 22px 8px 0}
+.js .deck.pile:not(.open) .deck_card{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:16px;z-index:3}
+.js .deck.pile:not(.open) .deck_card img{height:100%;aspect-ratio:auto;border-radius:inherit}
+.js .deck.pile:not(.open) .deck_card:nth-child(2){z-index:2;translate:9px -9px;rotate:2.4deg}
+.js .deck.pile:not(.open) .deck_card:nth-child(3){z-index:1;translate:17px -17px;rotate:4.8deg}
+.js .deck.pile:not(.open) .deck_card:nth-child(n+2) img{opacity:.62}
+@media (hover:hover) and (pointer:fine){
+	.js .deck.pile:not(.open):hover .deck_card:nth-child(2){translate:14px -15px;rotate:3.6deg}
+	.js .deck.pile:not(.open):hover .deck_card:nth-child(3){translate:26px -26px;rotate:7deg}
+}
+.deck_name{margin:18px 0 26px;font:600 16px/1.5 "Poppins";color:var(--ink)}
+
+/* On a wide screen the side column stays in view next to a long list */
+@media (min-width:1041px) and (min-height:640px){.has_list .side:has(.pile){position:sticky;top:104px;align-self:flex-start}}
+
+/* Awards */
+.honors{margin-top:30px;border-radius:18px;overflow:hidden;background:var(--main);color:#fff}
+.honors button{display:block;padding:0;border:0;background:rgba(255,255,255,.18);cursor:zoom-in;transition:scale .14s var(--ease-out)}
+.honors button:active{scale:.98}
+.honors .honors_photo{width:100%;aspect-ratio:5/4;overflow:hidden}
+.honors img{display:block;width:100%;height:100%;object-fit:cover}
+.honors_photo img{object-position:50% 12%;transition:scale .6s var(--ease-out)}
+.honors h3{display:flex;gap:13px;align-items:flex-start;margin:0;padding:24px 24px 4px;font:700 22px/1.3 "Poppins";color:#fff;text-wrap:balance}
+.honors h3 svg{flex:none;width:23px;height:30px;margin-top:1px}
+.honor{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:0 24px;padding:18px 0}
+.honor + .honor{border-top:1px solid rgba(255,255,255,.28);margin-bottom:6px}
+.honor h4{margin:0 0 3px;font:600 16px/1.4 "Poppins";color:#fff}
+.honor p{margin:0;font-size:15px;line-height:1.6;color:#fff}
+.honor_shots{flex:none;display:flex;padding-top:4px}
+.honor_shot{width:66px;height:50px;border-radius:8px;overflow:hidden;box-shadow:0 0 0 2px #fff}
+.honor_shot + .honor_shot{margin-left:-24px;translate:0 14px;box-shadow:0 0 0 2px #fff}
+@media (hover:hover) and (pointer:fine){.honors_photo:hover img{scale:1.03}}
+.ryker_tm_all_wrap .honors button:focus-visible{outline-color:#fff;outline-offset:-5px}
+.award{display:flex;align-items:center;gap:9px;margin:9px 0 0;font:600 15px/1.45 "Poppins";color:var(--accent)}
+.award svg{flex:none;width:13px;height:17px}
+
+@media (min-width:700px) and (max-width:1040px){
+	.has_list .side:has(.honors){display:block}
+	.honors{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-rows:auto auto 1fr}
+	.honors .honors_photo{grid-row:1 / span 3;height:100%;aspect-ratio:auto}
+	.deck.pile{margin-top:0}
+	.deck_name{margin-top:12px}
+	.has_list .side:has(.deck_name){grid-template-rows:auto 1fr;gap:0 36px;align-items:start}
+	.has_list .side:has(.deck_name) .ryker_tm_title{margin-top:26px}
+	.has_list .side:has(.deck_name) .deck{grid-column:2;grid-row:1 / span 2}
+	.has_list .side:has(.deck.open){display:block}
+	.deck.pile.open .deck_cards{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:22px}
+}
+@media (max-width:699px){
+	.js .deck:not(.open):not(.pile){column-gap:15px}
+	.js .deck:not(.open):not(.pile) .deck_card{width:102px;height:84px}
+	.js .deck:not(.open):not(.pile) .deck_card:nth-child(n+2){margin-left:-49px}
+	.deck_cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 }
 
 /* ------------------------------------------------------------------
