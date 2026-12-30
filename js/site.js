@@ -1,7 +1,8 @@
 /* Behaviour added on top of the Ryker template:
    1. newest version check     2. dialogs and project view (shared element transition)
    3. text scramble            4. magnetic buttons            5. stacking cards
-   6. light and dark */
+   6. light and dark             7. photo wall on the opening screen
+   8. opening animation */
 (function () {
 	'use strict';
 
@@ -181,9 +182,9 @@
 		var button = group[at];
 		var from = $('img', button);
 		var pic = new Image();
-		var w = +from.getAttribute('width'), h = +from.getAttribute('height');
+		var w = +(button.dataset.w || from.getAttribute('width')), h = +(button.dataset.h || from.getAttribute('height'));
 		pic.src = src || from.currentSrc || from.src;
-		pic.alt = from.alt;
+		pic.alt = from.alt || button.dataset.photo;
 		pic.style.setProperty('--w', w);
 		pic.style.setProperty('--h', h);
 		frame.replaceChildren(pic);
@@ -211,8 +212,9 @@
 		});
 	}
 
-	function openPhoto(button) {
-		var from = $('img', button);
+	/* `shown` is given when the click was on a repeated photo in the wall */
+	function openPhoto(button, shown) {
+		var from = $('img', shown || button);
 		var set = button.closest('[data-group]');
 		group = set ? $$('[data-photo]', set) : [button];
 		at = group.indexOf(button);
@@ -261,6 +263,8 @@
 		} else if ((el = t.closest('#projectsModal .project-image'))) {
 			card = el.closest('.project-card');
 			openProject(card.dataset.slug, picture(card));
+		} else if ((el = t.closest('[data-twin]'))) {
+			openPhoto($$('.hero_wall [data-photo]')[el.dataset.twin], el);
 		} else if ((el = t.closest('[data-photo]'))) {
 			openPhoto(el);
 		} else if ((el = t.closest('[data-modal]'))) {
@@ -362,15 +366,6 @@
 		}, { rootMargin: '0px 0px -12% 0px' });
 		$$('.ryker_tm_title h3').forEach(function (h) { seen.observe(h); });
 	}
-	(function (go) {
-		var curtain = $('#preloader');
-		if (!curtain) { go(); return; }
-		new MutationObserver(function (l, o) {
-			if (curtain.isConnected && !curtain.classList.contains('preloaded')) { return; }
-			o.disconnect();
-			setTimeout(go, curtain.isConnected ? 180 : 0);
-		}).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
-	})(function () { scramble($('.ryker_tm_hero h1'), 1300); });
 	if (mouse.matches) {
 		$$('.ryker_tm_topbar .anchor_nav a').forEach(function (a) {
 			a.addEventListener('mouseenter', function () { scramble(a, 260); });
@@ -507,5 +502,184 @@
 		new IntersectionObserver(function (l) {
 			if (l[0].isIntersecting) { var p = v.play(); if (p) { p.catch(function () {}); } } else { v.pause(); }
 		}).observe(v);
+	})();
+
+	/* The two buttons on the opening screen glide to their section, like the menu does */
+	$$('.hero_links a').forEach(function (a) {
+		a.addEventListener('click', function (e) {
+			e.preventDefault();
+			$(a.getAttribute('href')).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth' });
+		});
+	});
+
+	/* 7. Photo wall. The rows drift in opposite directions, follow the page scroll, and can be dragged sideways */
+	(function () {
+		var wall = $('.hero_wall');
+		var DRIFT = 22;                          // pixels per second
+		var rows = $$('.hero_row', wall).map(function (el, i) { return { el: el, dir: i ? 1 : -1, x: 0, v: 0, loop: 0, own: el.children.length }; });
+		var visible = true, over = false, held = null, moved = false, frameId = 0, before = 0, lastY = window.scrollY;
+		var count = 0;
+		rows.forEach(function (r) { $$('.frame', r.el).forEach(function (f) { f.twin = count++; }); });
+
+		/* Repeat each row until it covers the screen at every position */
+		function measure() {
+			rows.forEach(function (r) {
+				var kids = r.el.children, first = kids[0];
+				do {
+					if (kids.length === r.own || kids.length / r.own * r.loop < innerWidth + r.loop) {
+						for (var i = 0; i < r.own; i++) {
+							var c = kids[i].cloneNode(true);
+							c.removeAttribute('data-photo');
+							c.dataset.twin = kids[i].twin;
+							r.el.append(c);
+						}
+					}
+					var was = r.loop;
+					r.loop = kids[r.own].offsetLeft - first.offsetLeft;
+					if (was) { r.x *= r.loop / was; }
+				} while (r.loop && (kids.length / r.own - 1) * r.loop < innerWidth);
+			});
+			draw();
+		}
+		function draw() {
+			rows.forEach(function (r) {
+				if (!r.loop) { return; }
+				r.x = ((r.x % r.loop) - r.loop) % r.loop;      // always between -loop and 0
+				r.el.style.transform = 'translate3d(' + r.x.toFixed(2) + 'px,0,0)';
+			});
+		}
+		function run(now) {
+			var dt = Math.min(0.05, (now - before) / 1000);
+			before = now;
+			rows.forEach(function (r) {
+				if (held && held.on) { return; }
+				var rest = calm.matches ? 0 : DRIFT * r.dir * (over ? 0.25 : 1);
+				r.v = rest + (r.v - rest) * Math.exp(-dt * 2.6);    // glides back to the slow drift after a throw
+				r.x += r.v * dt;
+			});
+			draw();
+			var busy = !calm.matches || (held && held.on) || rows.some(function (r) { return Math.abs(r.v) > 2; });
+			frameId = visible && busy && !root.classList.contains('locked') ? requestAnimationFrame(run) : 0;
+		}
+		function wake() { if (!frameId && visible) { before = performance.now(); frameId = requestAnimationFrame(run); } }
+
+		window.addEventListener('scroll', function () {
+			var by = window.scrollY - lastY;
+			lastY = window.scrollY;
+			if (calm.matches || !visible) { return; }
+			rows.forEach(function (r) { r.x += by * 0.45 * r.dir; });
+			wake();
+		}, { passive: true });
+
+		wall.addEventListener('pointerover', function (e) { over = mouse.matches && !!e.target.closest('.frame'); });
+		wall.addEventListener('pointerleave', function () { over = false; });
+		wall.addEventListener('pointerdown', function (e) {
+			if (e.button) { return; }
+			moved = false;
+			var row = e.target.closest('.hero_row');
+			held = { id: e.pointerId, from: e.clientX, x: e.clientX, t: e.timeStamp, v: 0, on: false, row: rows.filter(function (r) { return r.el === row; })[0] || rows[0] };
+		});
+		/* The row under the finger follows it exactly, the other row goes the opposite way */
+		wall.addEventListener('pointermove', function (e) {
+			if (!held || e.pointerId !== held.id) { return; }
+			if (!held.on) {
+				if (Math.abs(e.clientX - held.from) < 7) { return; }
+				held.on = moved = true;
+				held.x = e.clientX;
+				wall.setPointerCapture(e.pointerId);
+				wall.classList.add('held');
+				wake();
+			}
+			var by = e.clientX - held.x, dt = Math.max(1, e.timeStamp - held.t) / 1000;
+			held.v = held.v * 0.6 + by / dt * 0.4;
+			held.x = e.clientX;
+			held.t = e.timeStamp;
+			rows.forEach(function (r) { r.x += r === held.row ? by : -by * 0.6; });
+			draw();
+		});
+		function release(e) {
+			if (!held || e.pointerId !== held.id) { return; }
+			var still = e.timeStamp - held.t > 90, v = Math.max(-2600, Math.min(2600, held.v));
+			if (held.on && !still && !calm.matches) { rows.forEach(function (r) { r.v = r === held.row ? v : -v * 0.6; }); }
+			held = null;
+			wall.classList.remove('held');
+			wake();
+		}
+		wall.addEventListener('pointerup', release);
+		wall.addEventListener('pointercancel', release);
+		/* A drag is not a click */
+		wall.addEventListener('click', function (e) { if (moved) { moved = false; e.stopPropagation(); } }, true);
+
+		if ('IntersectionObserver' in window) {
+			new IntersectionObserver(function (l) { visible = l[0].isIntersecting; lastY = window.scrollY; wake(); }).observe(wall);
+		}
+		/* Dialogs stop the wall; it goes on when they close */
+		new MutationObserver(function () { if (!root.classList.contains('locked')) { wake(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+		window.addEventListener('resize', measure);
+		measure();
+		wake();
+	})();
+
+	/* 8. Opening animation, about two and a half seconds. A tap, a key or a scroll skips it */
+	(function () {
+		var headline = $('.ryker_tm_hero h1');
+		var box = $('#intro');
+		if (!root.classList.contains('intro') || !box.animate) { root.classList.remove('intro'); return; }
+		var OUT = 'cubic-bezier(.23,1,.32,1)', BOTH = 'cubic-bezier(.77,0,.175,1)';
+		var all = [], ended = false;
+		var logo = $('.intro_logo', box), bg = $('.intro_bg', box), letters = $$('path', $('g', logo));
+		function play(el, frames, delay, time, ease) {
+			var a = el.animate(frames, { delay: delay, duration: time, easing: ease || OUT, fill: 'both' });
+			all.push(a);
+			return a;
+		}
+		function end() {
+			if (ended) { return; }
+			ended = true;
+			root.classList.remove('intro');
+			all.forEach(function (a) { a.cancel(); });
+			['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (n) { window.removeEventListener(n, end, true); });
+		}
+		['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(function (n) { window.addEventListener(n, end, { capture: true, passive: true }); });
+
+		play($('.ring', logo), [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], 60, 620, BOTH);
+		play($('.disc', logo), [{ transform: 'scale(0)' }, { transform: 'scale(1)' }], 430, 520);
+		letters.forEach(function (l, i) { play(l, [{ transform: 'translateY(200px)' }, { transform: 'none' }], 540 + i * 80, 620); });
+
+		/* Wait for the photos on screen, but not for long */
+		var shown = $$('.frame').filter(function (f) { var r = f.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth; });
+		var loaded = Promise.all(shown.map(function (f) { return $('img', f).decode().catch(function () {}); }));
+		var wait = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+		Promise.all([wait(1300), Promise.race([loaded, wait(2300)])]).then(function () {
+			if (ended) { return; }
+			var face = $('.ryker_tm_hero .avatar');
+			var f = face.getBoundingClientRect(), fx = f.left + f.width / 2, fy = f.top + f.height / 2;
+			var home = $$('.logo .mha').filter(function (l) { return l.getBoundingClientRect().width; })[0];
+			var from = logo.getBoundingClientRect(), to = home.getBoundingClientRect();
+			var fly = 'translate(' + (to.left + to.width / 2 - from.left - from.width / 2) + 'px,' + (to.top + to.height / 2 - from.top - from.height / 2) + 'px) scale(' + to.width / from.width + ')';
+			play(bg, [{ opacity: 1 }, { opacity: 0 }], 0, 380, 'ease');
+			play(logo, [{ transform: 'none' }, { transform: fly }], 0, 760, BOTH);
+
+			play(face, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'none' }], 40, 620);
+			shown = $$('.frame').map(function (el) {
+				var r = el.getBoundingClientRect();
+				return { el: el, r: r, dx: fx - r.left - r.width / 2, dy: fy - r.top - r.height / 2 };
+			}).filter(function (p) { return p.r.right > -60 && p.r.left < innerWidth + 60; });
+			$$('.frame').forEach(function (el) { el.style.visibility = 'visible'; });
+			shown.forEach(function (p, i) {
+				var far = Math.hypot(p.dx, p.dy) / Math.hypot(innerWidth, innerHeight);
+				var small = f.width * 0.9 / p.r.height;
+				play(p.el, [
+					{ transform: 'translate(' + p.dx + 'px,' + p.dy + 'px) rotate(' + (i % 2 ? 9 : -9) + 'deg) scale(' + small + ')' },
+					{ transform: 'none' }
+				], 120 + far * 260, 1050);
+			});
+			[['.hero_name', 420], ['.ryker_tm_hero .job', 490], ['.ryker_tm_hero .desc', 580], ['.hero_links', 660]].forEach(function (t) {
+				play($(t[0]), [{ opacity: 0, transform: 'translateY(22px)' }, { opacity: 1, transform: 'none' }], t[1], 620);
+			});
+			$$('.bar_end').forEach(function (b) { play(b, [{ opacity: 0 }, { opacity: 1 }], 500, 400, 'ease'); });
+			setTimeout(function () { if (!ended) { scramble(headline, 900); } }, 480);
+			setTimeout(end, 1500);
+		});
 	})();
 })();

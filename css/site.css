@@ -70,7 +70,7 @@ p{text-align:left;text-wrap:pretty}
 .ryker_tm_all_wrap[data-color] :is(.progress_inner .background .bar_in,.ryker_tm_copyright){background:var(--main)}
 .ryker_tm_all_wrap[data-color] :is(.cursor-inner,.cursor-inner.cursor-hover){background-color:var(--accent)}
 .ryker_tm_all_wrap[data-color] .cursor-outer{border-color:var(--accent)}
-:root[data-theme="dark"] :is(.logo img[src*="img/logo/"],.signature img,.short_info img[src$="github.png"]){filter:invert(1)}
+:root[data-theme="dark"] .short_info img[src$="github.png"]{filter:invert(1)}
 
 /* Light and dark switch */
 .bar_end{display:flex;align-items:center;gap:14px}
@@ -87,16 +87,18 @@ html.theming *:not(.theme_btn svg){transition:none !important}
 /* Slightly shorter than the headline box, or a hairline of video shows above it on screens scaled to 110, 125 or 150% */
 .ryker_tm_hero video{top:2px;height:calc(100% - 4px)}
 .ryker_tm_hero .job h1{background-color:#fff;mix-blend-mode:screen;position:relative;z-index:5;font-size:72px;font-weight:900;line-height:1.3;color:#000}
-.ryker_tm_hero .desc p{line-height:1.8}
 :root[data-theme="dark"] .ryker_tm_hero .job{mix-blend-mode:screen}
 :root[data-theme="dark"] .ryker_tm_hero .job h1{background-color:#000;color:#fff;mix-blend-mode:multiply}
 :root[data-theme="dark"] .ryker_tm_hero video{filter:invert(1) hue-rotate(180deg)}
-.ryker_tm_hero .avatar .image{background-color:color-mix(in srgb,var(--main) 26%,#fff);background-blend-mode:normal;background-position:center top}
 
 /* About */
 .ryker_tm_about .text p + p{margin-top:16px}
-.ryker_tm_about .signature img{width:130px;height:auto;margin-left:-22px}
-.ryker_tm_topbar .logo img,.ryker_tm_mobile_menu .logo img{width:auto;height:auto}
+.mha{display:block;width:52px;height:52px;overflow:visible}
+.ryker_tm_about .signature .mha{width:76px;height:76px}
+.logo a{display:block;border-radius:50%}
+.logo .mha{transition:rotate .5s var(--ease-out),scale .14s var(--ease-out)}
+.logo a:active .mha{scale:.94}
+@media (hover:hover){.logo a:hover .mha{rotate:-12deg}}
 .ryker_tm_about .experience .year{color:var(--ink);-webkit-text-fill-color:var(--accent);background:none;animation:none}
 
 /* Services */
@@ -282,9 +284,7 @@ html.morphing .modal,html.morphing .modal::backdrop,html.morphing .modal-content
 .sub{font-size:20px;font-weight:700;margin:34px 0 18px}
 .ryker_tm_copyright .text p{text-align:left}
 
-@media (max-width:1600px){.ryker_tm_hero .job h1{font-size:55px;line-height:1.2}}
 @media (max-width:1040px){
-	.ryker_tm_hero .job h1{font-size:50px}
 	.has_list .services_inner{display:block}
 	.has_list .side{margin-bottom:40px}
 	.has_list .ryker_tm_title{float:none;margin:0}
@@ -293,11 +293,6 @@ html.morphing .modal,html.morphing .modal::backdrop,html.morphing .modal-content
 @media (max-width:360px){.ryker_tm_services .right ul li .list_inner{padding:24px 14px !important}.ryker_tm_services .right ul li .title{font-size:15px !important}}
 @media (max-width:768px){
 	.container{padding:0 24px}
-	.ryker_tm_hero .job h1{font-size:clamp(28px,8.6vw,35px)}
-	.ryker_tm_hero .desc p{text-align:center}
-	.ryker_tm_hero,.ryker_tm_hero .container{height:auto;min-height:100vh;min-height:100svh}
-	.ryker_tm_hero .container{display:flex}
-	.ryker_tm_hero .content{height:auto;padding:115px 0 50px}
 	.ryker_tm_services .right ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;height:auto !important}
 	.ryker_tm_services .right ul li{position:static !important;width:auto;margin:0;transform:none !important}
 	.ryker_tm_services .right ul li .list_inner{height:100%;padding:28px 20px}
@@ -334,15 +329,8 @@ button,[role="button"]{user-select:none;-webkit-user-select:none;-webkit-touch-c
 @keyframes fadeInLeft{from{opacity:0;transform:translate3d(-24px,0,0)}to{opacity:1;transform:none}}
 @keyframes fadeInRight{from{opacity:0;transform:translate3d(24px,0,0)}to{opacity:1;transform:none}}
 
-/* The opening curtain lifts sooner */
-.preloaded .loader_line{height:250px !important;transform:scaleY(3)}
-.preloaded:before,.preloaded:after{animation:curtain .3s ease-in-out .12s forwards}
-.preloaded:before{transform-origin:left}
-.preloaded:after{transform-origin:right}
-@keyframes curtain{to{transform:scaleX(0)}}
-
 /* Press feedback */
-:is(.view_all_projects_btn,.list_btn,.category_item,.filter-btn,.ryker_tm_button a,.modal-header .close,.pv_nav button):active{scale:.97}
+:is(.view_all_projects_btn,.list_btn,.category_item,.filter-btn,.ryker_tm_button a,.hero_links a,.modal-header .close,.pv_nav button):active{scale:.97}
 .view_all_projects_btn,.list_btn{transition:background-color .2s ease,color .2s ease,scale .14s var(--ease-out)}
 .ryker_tm_button a{transition:background-color .2s ease,color .2s ease,scale .14s var(--ease-out)}
 [data-magnetic]{will-change:translate}
@@ -424,15 +412,10 @@ svg{fill:currentColor}
    ------------------------------------------------------------------ */
 .container{padding-left:max(40px,env(safe-area-inset-left));padding-right:max(40px,env(safe-area-inset-right))}
 .ryker_tm_topbar .topbar_inner{padding-top:12px;padding-bottom:12px;padding-left:max(60px,env(safe-area-inset-left));padding-right:max(50px,env(safe-area-inset-right))}
-.ryker_tm_hero{height:auto;min-height:100vh;min-height:100svh}
-.ryker_tm_hero .container{height:auto;min-height:100vh;min-height:100svh;display:flex}
-.ryker_tm_hero .content{height:auto;padding:110px 0 60px}
 
 @media (min-width:2000px){
 	body{font-size:18px;line-height:33px}
 	.container{max-width:1560px}
-	.ryker_tm_hero .job h1{font-size:92px}
-	.ryker_tm_hero .avatar{min-width:600px;min-height:600px}
 	.ryker_tm_title h3{font-size:34px}
 	.ryker_tm_title{max-width:620px}
 	.stack_inner{min-height:600px}
@@ -445,8 +428,6 @@ svg{fill:currentColor}
 @media (min-width:3000px){
 	body{font-size:22px;line-height:40px}
 	.container{max-width:2100px}
-	.ryker_tm_hero .job h1{font-size:124px}
-	.ryker_tm_hero .avatar{min-width:800px;min-height:800px}
 	.ryker_tm_title h3{font-size:44px}
 	.ryker_tm_title{max-width:820px}
 	.stack_inner{min-height:760px}
@@ -454,10 +435,6 @@ svg{fill:currentColor}
 }
 /* Tablets and small laptops keep the picture beside the headline */
 @media (min-width:700px) and (max-width:1040px){
-	.ryker_tm_hero .content{flex-direction:row;justify-content:space-between;text-align:left;gap:36px}
-	.ryker_tm_hero .desc p{text-align:left}
-	.ryker_tm_hero .job h1{font-size:clamp(34px,5.4vw,50px)}
-	.ryker_tm_hero .avatar{min-width:0;min-height:0;width:36vw;max-width:340px;height:auto;aspect-ratio:1;flex:none;margin:0}
 	.ryker_tm_portfolio .portfolio_list ul{gap:28px}
 	.has_list .side{display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center}
 	.side_photos{margin:0}
@@ -475,7 +452,7 @@ svg{fill:currentColor}
 }
 @media (max-width:1040px){
 	.ryker_tm_mobile_menu .mobile_menu_inner{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:8px}
-	.ryker_tm_mobile_menu .mobile_in .logo img{max-height:46px}
+	.ryker_tm_mobile_menu .mha{width:44px;height:44px}
 	.ryker_tm_section{scroll-margin-top:48px}
 	.ryker_tm_settings{display:none}
 	.stack_head{padding:60px 0 34px}
@@ -528,15 +505,10 @@ svg{fill:currentColor}
 }
 @media (max-width:359px){
 	.ryker_tm_portfolio .portfolio_list ul{grid-template-columns:minmax(0,1fr)}
-	.ryker_tm_hero .job h1{font-size:26px}
 	.filter-btn{padding:4px 13px}
 }
 /* Phones held sideways */
 @media (max-height:500px) and (orientation:landscape){
-	.ryker_tm_hero .content{flex-direction:row;justify-content:space-between;text-align:left;gap:30px;padding:84px 0 34px}
-	.ryker_tm_hero .desc p{text-align:left}
-	.ryker_tm_hero .job h1{font-size:clamp(26px,4.6vw,40px)}
-	.ryker_tm_hero .avatar{min-width:0;min-height:0;width:30vw;max-width:230px;height:auto;aspect-ratio:1;flex:none;margin:0}
 	.ryker_tm_portfolio .portfolio_list ul{grid-template-columns:repeat(3,minmax(0,1fr))}
 	.stack_inner{grid-template-columns:minmax(0,5fr) minmax(0,5fr);grid-template-rows:auto;min-height:0}
 	.stack_media{order:0;height:auto}
@@ -551,3 +523,120 @@ svg{fill:currentColor}
 	*,*::before,*::after{animation:none !important;transition:none !important}
 	::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none !important}
 }
+
+/* ------------------------------------------------------------------
+   Opening screen: headline, small portrait, and a wall of photos behind them
+   ------------------------------------------------------------------ */
+.ryker_tm_hero{--face:min(204px,29vh);--fh:52vh;--fh:52svh;isolation:isolate;overflow:hidden;float:none;height:auto;min-height:100vh;min-height:100svh}
+.ryker_tm_hero .container{height:auto;min-height:100vh;min-height:100svh;display:flex;pointer-events:none}
+.ryker_tm_hero .content{height:auto;padding:100px 0 56px;gap:40px}
+/* No z-index, opacity or transform on .texts: the headline has to blend with the wall behind it */
+.ryker_tm_hero .texts{padding:0;max-width:560px}
+.ryker_tm_hero .texts > *{pointer-events:auto}
+.hero_name{position:relative;margin:0 0 14px;font:600 clamp(20px,1.7vw,24px)/1.3 "Poppins";color:var(--head)}
+.ryker_tm_hero .job{margin-bottom:24px}
+.ryker_tm_hero .job h1{font-size:clamp(34px,min(3.85vw,8.1vh),72px);line-height:1.18}
+.ryker_tm_hero .desc{position:relative;float:none;margin:0}
+.ryker_tm_hero .desc p{max-width:500px;line-height:1.75}
+.hero_links{position:relative;display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
+.hero_links a{display:inline-flex;align-items:center;min-height:48px;padding:0 28px;border-radius:24px;font:500 16px/1.2 "Poppins";text-decoration:none;color:var(--head);background:color-mix(in srgb,var(--bg-alt) 82%,transparent);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--head) 34%,transparent);transition:background-color .2s ease,box-shadow .2s ease,color .2s ease,scale .14s var(--ease-out)}
+.hero_links .solid{color:#fff;background:var(--main);box-shadow:none}
+@media (hover:hover){
+	.hero_links a:hover{box-shadow:inset 0 0 0 2px var(--head)}
+	.hero_links .solid:hover{background:color-mix(in srgb,var(--main) 84%,#000);box-shadow:none}
+}
+.ryker_tm_hero .avatar{position:relative;flex:none;min-width:0;min-height:0;width:var(--face);height:var(--face);margin:0;border-radius:50%;pointer-events:auto;background:color-mix(in srgb,var(--main) 26%,#fff);box-shadow:0 0 0 7px var(--bg-alt),0 0 0 11px var(--main),0 24px 60px 12px rgba(0,0,0,.3)}
+.ryker_tm_hero .avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 0}
+
+.hero_wall{position:absolute;inset:0;z-index:0;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.hero_wall.held{cursor:grabbing}
+.hero_row{position:absolute;left:0;top:-3%;display:flex;align-items:flex-start;width:max-content;padding-left:34px;will-change:transform}
+.hero_row + .hero_row{top:46%}
+/* Each photo is half covered with the page colour, so overlapping photos never show through each other */
+.frame{position:relative;flex:none;display:block;height:var(--fh);aspect-ratio:var(--r);margin-left:-34px;border-radius:18px;background:var(--fill);box-shadow:0 0 0 6px var(--bg-alt);cursor:inherit}
+.frame:nth-child(even){z-index:1;height:calc(var(--fh) * .84);translate:0 calc(var(--fh) * .13)}
+.hero_row + .hero_row .frame:nth-child(even){translate:0 calc(var(--fh) * -.07)}
+.frame img{display:block;width:100%;height:100%;border-radius:inherit;object-fit:cover;-webkit-user-drag:none}
+.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--bg-alt);opacity:.5;transition:opacity .25s ease}
+@media (hover:hover) and (pointer:fine){.frame:hover{z-index:2}.frame:hover::after{opacity:0}}
+/* Fades the wall out behind the text, the top bar and the next section */
+.hero_wall::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:
+	linear-gradient(to bottom,var(--bg-alt),transparent 130px),
+	linear-gradient(to top,var(--bg-alt),transparent 110px),
+	linear-gradient(90deg,color-mix(in srgb,var(--bg-alt) 90%,transparent) 0 40%,color-mix(in srgb,var(--bg-alt) 72%,transparent) 50%,transparent 68%)}
+
+@media (min-width:1601px){
+	.ryker_tm_hero{--face:250px}
+	.ryker_tm_hero .texts{max-width:680px}
+	.ryker_tm_hero .desc p{max-width:560px}
+}
+@media (min-width:2000px){
+	.ryker_tm_hero{--face:320px}
+	.hero_name{font-size:32px}
+	.ryker_tm_hero .texts{max-width:860px}
+	.ryker_tm_hero .job h1{font-size:min(92px,8.4vh)}
+	.ryker_tm_hero .desc p{max-width:720px;font-size:21px}
+	.ryker_tm_topbar .mha{width:68px;height:68px}
+	.hero_links a{min-height:58px;padding:0 36px;border-radius:29px;font-size:19px}
+}
+@media (min-width:3000px){
+	.ryker_tm_hero{--face:430px}
+	.hero_name{font-size:42px}
+	.ryker_tm_hero .texts{max-width:1160px}
+	.ryker_tm_hero .job h1{font-size:min(124px,8.4vh)}
+	.ryker_tm_hero .desc p{max-width:980px;font-size:28px}
+	.ryker_tm_topbar .mha{width:92px;height:92px}
+	.hero_links a{min-height:72px;padding:0 44px;border-radius:36px;font-size:24px}
+}
+@media (max-width:1040px){
+	.ryker_tm_hero{--face:176px}
+	.ryker_tm_hero .content{flex-direction:row;justify-content:space-between;text-align:left}
+	.ryker_tm_hero .texts{max-width:56%}
+	.ryker_tm_hero .job h1{font-size:clamp(34px,min(5.4vw,8.4vh),50px)}
+}
+/* Upright phones and tablets: the wall is a band at the top and the portrait sits on its lower edge */
+@media (max-width:1040px) and (orientation:portrait){
+	.ryker_tm_hero{--face:120px;--fh:166px;--band:322px;--row1:36px;--row2:172px}
+	.ryker_tm_hero .content{flex-direction:column-reverse;justify-content:flex-end;gap:24px;padding:calc(var(--band) - var(--face) * .95) 0 40px}
+	.ryker_tm_hero .texts{max-width:460px;width:100%;text-align:center}
+	.hero_name{text-align:center;margin-bottom:10px}
+	.ryker_tm_hero .job{margin-bottom:16px}
+	.ryker_tm_hero .job h1{font-size:clamp(26px,8.6vw,40px)}
+	.ryker_tm_hero .desc p{max-width:none;font-size:16px;text-align:center}
+	.hero_links{justify-content:center;margin-top:24px}
+	.hero_links{gap:12px}
+	.hero_links a{padding:0 20px}
+	.hero_wall{bottom:auto;height:var(--band)}
+	.hero_row{top:var(--row1)}
+	.hero_row + .hero_row{top:var(--row2)}
+	.frame{border-radius:14px;box-shadow:0 0 0 5px var(--bg-alt)}
+	.hero_wall::after{background:linear-gradient(to top,var(--bg-alt) 6%,transparent 52%)}
+	.ryker_tm_hero .avatar{box-shadow:0 0 0 6px var(--bg-alt),0 0 0 9px var(--main),0 16px 40px 6px rgba(0,0,0,.3)}
+}
+@media (min-width:700px) and (max-width:1040px) and (orientation:portrait){
+	.ryker_tm_hero{--face:176px;--fh:min(27vh,330px);--band:calc(var(--row2) + var(--fh) * .92);--row1:40px;--row2:calc(40px + var(--fh) * .82)}
+	.ryker_tm_hero .texts{max-width:640px}
+	.ryker_tm_hero .job h1{font-size:47px}
+	.ryker_tm_hero .desc p{font-size:18px}
+	.hero_name{font-size:26px}
+}
+/* Phones held sideways */
+@media (max-height:500px) and (orientation:landscape){
+	.ryker_tm_hero{--face:150px;--fh:60vh}
+	.ryker_tm_hero .content{padding:78px 0 30px}
+	.ryker_tm_hero .job h1{font-size:clamp(26px,4.4vw,40px)}
+	.hero_name{margin-bottom:6px}
+	.hero_links{margin-top:18px}
+}
+
+/* Opening animation: the logo draws itself, flies to its place, and the photos are dealt from behind the portrait */
+#intro{position:fixed;inset:0;z-index:99999;display:none;place-items:center;pointer-events:none}
+.intro #intro{display:grid}
+.intro_bg{position:absolute;inset:0;background:var(--bg-alt)}
+.intro_logo{--s:clamp(132px,22vmin,240px);position:relative;width:var(--s);height:var(--s);overflow:visible}
+.intro_logo .ring{fill:none;stroke:var(--main);stroke-width:6;stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg)}
+.intro_logo .disc{fill:var(--main);transform:scale(0)}
+.intro_logo path{transform:translateY(200px)}
+.intro :is(.hero_name,.ryker_tm_hero .job,.ryker_tm_hero .desc,.hero_links,.ryker_tm_hero .avatar,.logo .mha,.ryker_tm_topbar .bar_end,.ryker_tm_mobile_menu .bar_end){opacity:0}
+.intro .frame{visibility:hidden}
+@media (prefers-reduced-motion:reduce){#intro{display:none !important}}

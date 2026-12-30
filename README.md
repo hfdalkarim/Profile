@@ -33,10 +33,12 @@ The site uses the Ryker template by Marketify. There is no build step.
 |---|---|
 | `index.html` | All page content, including the pop-up lists |
 | `css/site.css` | Changes on top of the template (`css/style.css`, `css/colors.css`), and the colours of the light and dark modes |
-| `js/site.js` | Project view and photo transition, stacking cards, magnetic buttons, text scramble, the light and dark switch, the project filter, and the check for a newer version of the page |
+| `js/site.js` | Opening animation, photo wall, project view and photo transition, stacking cards, magnetic buttons, text scramble, the light and dark switch, the project filter, and the check for a newer version of the page |
 | `video/1.mp4` | The biosignal animation inside the headline |
 | `img/portfolio/`, `img/projects/`, `img/about/` | Project photos and portraits. A name ending in `-800` is the smaller copy that phones load |
 | `img/experience/`, `img/education/`, `img/certs/` | Photos of jobs, community work, and studies, and certificate scans. A name ending in `-s` is the thumbnail |
+| `img/hero/` | Photos in the wall on the opening screen, 620 px high. A name ending in `-s` is the 340 px copy for phones |
+| `img/logo/` | The MHA logo: `mha.svg`, a bolder `favicon.svg` for browser tabs, and a PNG copy |
 | `Profile.pdf` | The CV behind the "Download CV" button |
 
 ### Photos: only my own face stays visible
@@ -48,6 +50,12 @@ Before a photo goes on the site, blur the face of everyone else in it: teammates
 3. Check the photo at full size before pushing. The repository is public, and git keeps every version that was ever pushed.
 
 On certificate scans, hide signatures, dates of birth, and ID numbers in the same way.
+
+### Opening screen
+
+The logo draws itself, moves to the corner, and the photos spread out from behind the portrait. It takes about three seconds, and a tap, a key, or a scroll skips it. It does not play for links to one project, or for visitors whose device asks for less motion.
+
+To change the photos in the wall, edit the `frame` elements inside `hero_wall` in `index.html`. `--r` is the width divided by the height, and `data-full` is the photo that opens on a click. The page repeats the rows by itself. The logo in the page is the `mha` symbol at the top of `index.html`, and it follows the accent colour.
 
 ### Colours
 
